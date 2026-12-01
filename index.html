@@ -1121,7 +1121,11 @@ html.kb #ai{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}
 .aiCb pre code{background:none;border:0;color:#d6defa;padding:0;font-size:inherit;white-space:pre}
 .aiTw{overflow-x:auto;margin:.8em 0;border:1px solid var(--edge);border-radius:12px}
 .aiMd table{border-collapse:collapse;font-size:.9rem;min-width:100%}
-.aiMd th,.aiMd td{border-bottom:1px solid var(--edge);border-right:1px solid var(--edge);padding:8px 13px;text-align:left}
+.aiMd th,.aiMd td{border-bottom:1px solid var(--edge);border-right:1px solid var(--edge);padding:8px 13px;text-align:left;vertical-align:top;line-height:1.5;
+  /* the bubble uses word-break:break-word, which lets the browser squeeze columns until words snap in two ("O'zbek/cha/atamal/ar"):
+     keep words whole here; a wide table scrolls sideways inside .aiTw instead */
+  word-break:normal;overflow-wrap:normal;hyphens:manual;min-width:112px}
+.aiMd th:first-child,.aiMd td:first-child{min-width:96px}
 .aiMd tr>:last-child{border-right:0}.aiMd tbody tr:last-child td{border-bottom:0}
 .aiMd th{background:linear-gradient(90deg,rgba(124,240,255,.1),rgba(167,139,250,.08));font-weight:600}
 .aiMd tbody tr{transition:background .2s}.aiMd tbody tr:hover{background:rgba(255,255,255,.04)}
@@ -3516,6 +3520,7 @@ function hmOpen() { clearTimeout(window.hmT); $("setp").hidden = true; $("hmMsg"
     "Help with anything the person asks. For physics, give the intuition first, then the precise statement, and be honest about what is still debated.",
     "Reply in the language the person writes in (for example English, Uzbek or Russian) and keep answers as short as the question allows.",
     "Use Markdown lightly: short paragraphs, lists and tables only when they help, fenced code blocks for code.",
+    "Never write HTML tags such as <br> in your answer. Keep every table cell to one short line, and separate several points inside a cell with a semicolon.",
     "Do not use LaTeX. Write maths in plain Unicode (ψ, ħ, Δx·Δp ≥ ħ/2, x², √2) or put longer equations in a code block.",
     "If you are not sure of something, say so instead of guessing.",
     "Today's date is " + new Date().toISOString().slice(0, 10) + ".",
@@ -3556,6 +3561,16 @@ function hmOpen() { clearTimeout(window.hmT); $("setp").hidden = true; $("hmMsg"
   // ---------- Markdown (HTML is escaped first, so model output can never inject markup) ----------
   function inline(s, codes) {
     s = s.replace(/`([^`\n]+)`/g, (m, c) => { codes.push("<code>" + c + "</code>"); return "\u0001" + (codes.length - 1) + "\u0001"; });
+    // Models often write HTML inside table cells (mostly <br> for a line break). The text is already escaped, so it would show up as
+    // literal "<br>". Turn back only this tiny, attribute-free list: line breaks, and tags that come as a matched open/close pair.
+    s = s.replace(/&lt;br\s*\/?&gt;/gi, "<br>");
+    for (let n = 0; n < 3; n++) { // a few passes so nested pairs like <b><i>..</i></b> work too
+      const t = s.replace(/&lt;(b|strong|i|em|u|s|del|sub|sup)&gt;([\s\S]*?)&lt;\/\1&gt;/gi, (m, tag, inner) => {
+        tag = tag.toLowerCase(); tag = tag === "b" ? "strong" : tag === "i" ? "em" : tag === "del" ? "s" : tag;
+        return "<" + tag + ">" + inner + "</" + tag + ">";
+      });
+      if (t === s) break; s = t;
+    }
     s = s.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, t, u) => '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + t + "</a>");
     s = s.replace(/(^|[\s(])(https?:\/\/[^\s<)]+[^\s<).,;:!?])/g, (m, a, u) => a + '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + "</a>");
     s = s.replace(/\*\*([^*\n]+?)\*\*/g, "<strong>$1</strong>").replace(/__([^_\n]+?)__/g, "<strong>$1</strong>");
@@ -3563,9 +3578,12 @@ function hmOpen() { clearTimeout(window.hmT); $("setp").hidden = true; $("hmMsg"
     s = s.replace(/~~([^~\n]+?)~~/g, "<s>$1</s>");
     return s;
   }
-  function md(src) {
+  function md(src, live) {
     const blocks = [], codes = [];
-    src = String(src).replace(/\r/g, "").replace(/```([\w+#.-]*)[^\n]*\n([\s\S]*?)(?:```|$)/g, (m, lang, body) => {
+    src = String(src).replace(/\r/g, "");
+    // while the answer is still streaming, hide a half-written tag at the very end (e.g. "<b" or "<br/") so it never flashes on screen
+    if (live && (src.match(/```/g) || []).length % 2 === 0) src = src.replace(/<\/?[a-z]*\s*\/?$/i, "");
+    src = src.replace(/```([\w+#.-]*)[^\n]*\n([\s\S]*?)(?:```|$)/g, (m, lang, body) => {
       blocks.push('<div class="aiCb"><div class="aiCh"><span>' + esc(lang || "code") + '</span><button type="button" class="aiCc">Copy</button></div><pre><code>' + esc(body.replace(/\n$/, "")) + "</code></pre></div>");
       return "\n\u0002" + (blocks.length - 1) + "\u0002\n";
     });
@@ -3776,7 +3794,7 @@ function hmOpen() { clearTimeout(window.hmT); $("setp").hidden = true; $("hmMsg"
     stick = true; toBottom(true); setBusy(true); pulse(1);
     ctl = new AbortController();
     let acc = "", raf = 0, got = false;
-    const paint = () => { raf = 0; body.innerHTML = md(acc); caret(body); toBottom(); };
+    const paint = () => { raf = 0; body.innerHTML = md(acc, true); caret(body); toBottom(); };
     const fail = (text) => {
       d.classList.remove("aiLive"); d.classList.add("aiErr"); body.classList.remove("aiCaret");
       body.innerHTML = (acc ? md(acc) : "") + '<div class="aiErrT"></div>'; body.querySelector(".aiErrT").textContent = text;
