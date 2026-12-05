@@ -1241,6 +1241,144 @@ html.kb #ai{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}
 /* emoji inside gradient headings (the gradient text is transparent, so give the emoji its own colour) */
 .aiMd h1 .aemo,.aiMd h2 .aemo,.aiMd h3 .aemo,.aiMd h4 .aemo{color:#fff;-webkit-text-fill-color:#fff}
 </style>
+<style id="photos">
+/* ===== v26: photos — albums in messages, the photo tray, drag & drop, the full-screen viewer ===== */
+/* --- photos inside a message --- */
+.bub.media{padding:3px;min-width:0;max-width:100%}
+.bub.media>small{padding:4px 10px 1px}
+.bub.media>.quote{margin:3px 3px 6px;max-width:none}
+.bub.media>.cap{padding:6px 10px 0;word-break:break-word}
+.bub.media>.mf{padding:2px 9px 4px}
+.bub.media>.rx{padding:0 7px 4px}
+.bub.media>.exp{padding:4px 10px}
+.bub.media.bare>.mf{position:absolute;right:10px;bottom:10px;margin:0;padding:3px 9px;border-radius:999px;background:rgba(4,6,18,.55);color:#fff;opacity:1;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:none;z-index:2}
+.bub.media.bare>.mf .tick,.me .bub.media.bare>.mf .tick{color:#fff;opacity:.9}
+.me .bub.media.bare>.mf .tick.read{color:#7cf0ff;opacity:1}
+.phs{position:relative;width:100%;border-radius:17px;overflow:hidden;background:rgba(255,255,255,.05);isolation:isolate}
+.m:not(.me).cont .bub.media .phs{border-top-left-radius:6px}.m:not(.me) .bub.media.bare .phs{border-bottom-left-radius:6px}
+.m.me.cont .bub.media .phs{border-top-right-radius:6px}.m.me .bub.media.bare .phs{border-bottom-right-radius:6px}
+.bub.media:not(.bare) .phs{border-bottom-left-radius:6px;border-bottom-right-radius:6px}
+.bub.media>small+.phs,.bub.media>.quote+.phs{border-top-left-radius:6px;border-top-right-radius:6px}
+.alb-r{display:flex;gap:2px;width:100%}
+.alb-r+.alb-r{margin-top:2px}
+.pcell{position:relative;flex:var(--a) 1 0;min-width:0;overflow:hidden;cursor:zoom-in;background:linear-gradient(100deg,rgba(255,255,255,.04) 30%,rgba(255,255,255,.11) 50%,rgba(255,255,255,.04) 70%) 0 0/300% 100%;animation:shimmer 1.4s linear infinite;-webkit-tap-highlight-color:transparent}
+.pcell.ok{animation:none;background:#0b0f26}
+.pcell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none;user-select:none;animation:phIn .35s ease both;transition:transform .35s cubic-bezier(.2,.8,.2,1),filter .2s}
+@media(hover:hover){.pcell:hover img{transform:scale(1.035);filter:brightness(1.06)}}
+.pcell .pmore{position:absolute;inset:0;display:grid;place-items:center;background:rgba(3,5,16,.5);color:#fff;font:600 1.5rem/1 "Space Grotesk",Inter,sans-serif;pointer-events:none}
+.pcell .perr{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:8px;font-size:.76rem;color:#c3cbf5;background:rgba(10,14,36,.75);cursor:pointer}
+.pcell:focus-visible{outline:2px solid var(--c1);outline-offset:-2px}
+@keyframes phIn{from{opacity:0;filter:blur(8px)}}
+/* --- the message that is still uploading --- */
+.pend{align-self:flex-end;display:flex;margin-top:10px;max-width:min(76%,640px);animation:msgIn .24s cubic-bezier(.2,.8,.2,1) both}
+.pend .bub{position:relative}
+.pend .pov{position:absolute;inset:3px 3px auto 3px;aspect-ratio:auto;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3}
+.pend .phs::after{content:"";position:absolute;inset:0;background:rgba(3,5,16,.38);transition:opacity .3s}
+.pend.done .phs::after{opacity:0}
+.pring{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;z-index:3;border-radius:50%;background:rgba(3,5,16,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;color:#fff;font:600 .72rem Inter,sans-serif}
+.pring[hidden]{display:none}
+.pring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.pring circle{fill:none;stroke-width:3}
+.pring .tr{stroke:rgba(255,255,255,.18)}.pring .pg{stroke:#fff;stroke-linecap:round;transition:stroke-dashoffset .35s ease}
+.pring.spin svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(270deg)}}
+.pend .pst{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 8px;padding:5px 9px 5px;font-size:.72rem;opacity:.9}
+.pend .pst span{flex:1 1 140px;min-width:0;line-height:1.3}
+.pend.fail .phs::after{background:rgba(40,4,10,.5)}
+.pend .pst button{flex:none;white-space:nowrap;border:0;border-radius:999px;padding:5px 12px;font:600 .74rem Inter,sans-serif;cursor:pointer;background:rgba(0,0,0,.18);color:inherit}
+.pend .pst button.rt{background:#071030;color:#fff}
+/* --- the photo tray above the message box --- */
+.tray{width:100%;display:flex;flex-direction:column;gap:8px;padding:10px 12px 11px;border-radius:18px;background:rgba(17,23,54,.86);border:1px solid var(--edge,rgba(255,255,255,.08));box-shadow:0 18px 40px -22px rgba(0,0,0,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:popIn .18s ease-out}
+.tray-hd{display:flex;align-items:center;gap:10px;font-size:.8rem;color:var(--sub,#97a1d3)}
+.tray-hd b{color:var(--txt,#eef1ff);font-weight:600;font-size:.86rem}
+.tray-hd .sp{flex:1}
+.tray-hd button{border:0;background:none;color:var(--sub,#97a1d3);font:500 .78rem Inter,sans-serif;cursor:pointer;padding:4px 8px;border-radius:999px}
+.tray-hd button:hover{background:rgba(255,255,255,.07);color:#fff}
+.tray-row{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:thin;scroll-snap-type:x proximity}
+.tth{position:relative;flex:none;width:76px;height:76px;border-radius:14px;overflow:hidden;background:rgba(255,255,255,.06);scroll-snap-align:start;animation:thIn .28s cubic-bezier(.2,1.4,.4,1) both;cursor:zoom-in;border:0;padding:0}
+.tth img{width:100%;height:100%;object-fit:cover;display:block}
+.tth.busy{animation:shimmer 1.4s linear infinite,thIn .28s cubic-bezier(.2,1.4,.4,1) both;background:linear-gradient(100deg,rgba(255,255,255,.04) 30%,rgba(255,255,255,.13) 50%,rgba(255,255,255,.04) 70%) 0 0/300% 100%;cursor:progress}
+.tth .tx{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(3,5,16,.72);color:#fff;font-size:.8rem;line-height:1;cursor:pointer;backdrop-filter:blur(4px)}
+.tth .tx:hover{background:#e11d48}
+.tth .tn{position:absolute;left:5px;bottom:4px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:rgba(3,5,16,.6);color:#fff;font:600 .66rem/18px Inter,sans-serif;text-align:center}
+.tadd{flex:none;width:76px;height:76px;border-radius:14px;border:1.5px dashed rgba(255,255,255,.22);background:rgba(255,255,255,.03);color:var(--sub,#97a1d3);display:grid;place-items:center;cursor:pointer;font-size:1.6rem;transition:border-color .15s,color .15s,background .15s}
+.tadd:hover{border-color:var(--c1,#7cf0ff);color:var(--c1,#7cf0ff);background:rgba(124,240,255,.06)}
+@keyframes thIn{from{opacity:0;transform:scale(.6)}}
+#ctx .tray+.chip,#ctx .chip+.tray{margin-top:0}
+/* --- drag & drop --- */
+#dropz{position:absolute;inset:12px;z-index:45;display:none;place-items:center;border-radius:26px;border:2px dashed var(--c1,#7cf0ff);background:rgba(6,9,26,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none;animation:fadeIn .15s}
+#dropz div{text-align:center;color:#eef1ff;font:600 1.15rem "Space Grotesk",Inter,sans-serif}
+#dropz span{display:block;font-size:2.6rem;margin-bottom:8px;animation:aiFloat 2.4s ease-in-out infinite}
+#dropz small{display:block;margin-top:6px;font:400 .82rem Inter,sans-serif;color:#97a1d3}
+#chat.dropping #dropz{display:grid}
+/* --- reply quote with a photo --- */
+.quote.qp{display:flex;align-items:center;gap:8px;white-space:normal}
+.quote .qth{width:34px;height:34px;flex:none;border-radius:7px;object-fit:cover;background:rgba(255,255,255,.08)}
+.quote .qtx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip .qth{width:36px;height:36px;border-radius:7px;object-fit:cover}
+/* --- the full-screen photo viewer --- */
+#pv{--ac:#7cf0ff;position:fixed;inset:0;z-index:68;overflow:hidden;color:#fff;background:#03040c;touch-action:none;user-select:none;-webkit-user-select:none;font-family:Inter,system-ui,sans-serif;outline:0}
+#pv[hidden]{display:none}
+#pv.in{animation:pvIn .22s ease both}
+#pv.out{animation:pvOut .2s ease both;pointer-events:none}
+@keyframes pvIn{from{background:rgba(3,4,12,0)}}
+@keyframes pvOut{to{opacity:0}}
+#pvBg{position:absolute;inset:-60px;background:center/cover no-repeat;filter:blur(48px) saturate(1.5) brightness(.42);opacity:.85;transform:scale(1.15);transition:background-image .3s,opacity .3s;pointer-events:none}
+#pv.in #pvBg{animation:fadeIn .4s ease both}
+#pvStage{position:absolute;left:0;right:0;top:var(--pt,64px);bottom:var(--pb,24px);overflow:visible;cursor:default;transition:top .28s cubic-bezier(.2,.8,.2,1),bottom .28s cubic-bezier(.2,.8,.2,1)}
+#pv.zoom #pvStage{cursor:grab}#pv.grab #pvStage{cursor:grabbing}
+#pvImg{position:absolute;left:50%;top:50%;max-width:none;max-height:none;transform-origin:50% 50%;will-change:transform;border-radius:4px;box-shadow:0 30px 80px -20px rgba(0,0,0,.8);-webkit-user-drag:none;transition:opacity .2s}
+#pv.anim #pvImg{transition:transform .28s cubic-bezier(.2,.8,.2,1),width .28s cubic-bezier(.2,.8,.2,1),height .28s cubic-bezier(.2,.8,.2,1),opacity .2s}
+#pvImg.wait{opacity:.35;filter:blur(6px)}
+#pvSpin{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:var(--ac);animation:spin2 .8s linear infinite;pointer-events:none}
+@keyframes spin2{to{transform:rotate(360deg)}}
+#pvErr{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 20px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);text-align:center;font-size:.9rem;color:#dfe4ff}
+#pvErr button{display:block;margin:10px auto 0;border:0;border-radius:999px;padding:7px 16px;background:var(--ac);color:#071030;font:600 .82rem Inter,sans-serif;cursor:pointer}
+.pv-top,.pv-bot{position:absolute;left:0;right:0;z-index:3;transition:opacity .25s,transform .28s cubic-bezier(.2,.8,.2,1)}
+.pv-top{top:0;display:flex;align-items:center;gap:12px;padding:10px max(12px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));padding-top:max(10px,env(safe-area-inset-top));background:linear-gradient(180deg,rgba(2,3,10,.82),rgba(2,3,10,0))}
+.pv-bot{bottom:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 14px max(14px,env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(2,3,10,.86),rgba(2,3,10,0));pointer-events:none}
+.pv-bot>*{pointer-events:auto}
+#pv.noui .pv-top{opacity:0;transform:translateY(-14px);pointer-events:none}
+#pv.noui .pv-bot{opacity:0;transform:translateY(14px)}#pv.noui .pv-bot>*{pointer-events:none}
+#pv.noui .pv-nav{opacity:0;pointer-events:none}
+.pv-who{display:flex;align-items:center;gap:10px;min-width:0;flex:1;cursor:pointer;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:4px 8px 4px 4px;border-radius:999px;transition:background .15s}
+.pv-who:hover{background:rgba(255,255,255,.07)}
+#pvAv{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:600;color:#080b1a;background:center/cover #7cf0ff}
+.pv-who b{display:block;font-size:.92rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv-who small{display:block;font-size:.74rem;color:rgba(255,255,255,.62);white-space:nowrap}
+#pvCount{flex:none;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.1);font:600 .78rem "Space Grotesk",Inter,sans-serif;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+#pvCount:empty{display:none}
+.pv-acts{display:flex;gap:6px;flex:none}
+.pv-b{width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;transition:background .15s,transform .15s;text-decoration:none}
+.pv-b:hover{background:rgba(255,255,255,.2)}.pv-b:active{transform:scale(.92)}
+.pv-b:focus-visible,.pv-nav:focus-visible,.pv-th:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.pv-b svg{width:20px;height:20px}
+.pv-b[hidden]{display:none}
+.pv-nav{position:absolute;top:50%;z-index:3;width:52px;height:52px;margin-top:-26px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(10,13,32,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;display:grid;place-items:center;cursor:pointer;transition:opacity .2s,background .15s,transform .15s}
+.pv-nav:hover{background:rgba(255,255,255,.16);transform:scale(1.06)}
+.pv-nav svg{width:24px;height:24px}
+.pv-nav[hidden]{display:none}
+#pvPrev{left:max(16px,env(safe-area-inset-left))}#pvNext{right:max(16px,env(safe-area-inset-right))}
+#pvCap{max-width:min(720px,100%);max-height:30vh;overflow:auto;padding:9px 16px;border-radius:16px;background:rgba(10,13,32,.62);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:.92rem;line-height:1.45;text-align:center;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text}
+#pvCap:empty{display:none}
+#pvStrip{display:flex;gap:6px;max-width:100%;overflow-x:auto;padding:4px;scrollbar-width:none}
+#pvStrip::-webkit-scrollbar{display:none}
+#pvStrip:empty{display:none}
+.pv-th{flex:none;width:46px;height:46px;border-radius:10px;overflow:hidden;border:2px solid transparent;padding:0;background:rgba(255,255,255,.08);cursor:pointer;opacity:.55;transition:opacity .15s,border-color .15s,transform .15s}
+.pv-th img{width:100%;height:100%;object-fit:cover;display:block}
+.pv-th:hover{opacity:.9}
+.pv-th.on{opacity:1;border-color:var(--ac);transform:scale(1.08)}
+#pvHint{position:absolute;left:50%;bottom:calc(var(--pb,24px) + 14px);transform:translateX(-50%);z-index:3;padding:6px 14px;border-radius:999px;background:rgba(10,13,32,.7);font-size:.75rem;color:rgba(255,255,255,.75);pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap}
+#pvHint.on{opacity:1}
+@media(max-width:640px){
+  .pv-nav{display:none}
+  .pv-top{gap:8px}
+  .pv-b{width:38px;height:38px}
+  #pvZoom{display:none}
+  .tth,.tadd{width:66px;height:66px}
+}
+@media(prefers-reduced-motion:reduce){#pv.anim #pvImg,.pcell img{transition:none}.tth,.pcell img,#pv.in,#pv.out{animation:none}}
+</style>
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas><div class="veil"></div>
@@ -1270,13 +1408,14 @@ html.kb #ai{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}
   <div id="pinbar" hidden><span class="pi">📌</span><div><b>Pinned message</b><span id="pinT"></span></div><button id="pinX" type="button" title="Unpin" aria-label="Unpin" hidden>✕</button></div>
   <div id="pl" hidden></div>
   <div id="msgs"></div>
+  <div id="dropz" aria-hidden="true"><div><span>🖼️</span>Drop photos to send<small>Up to 10 at once</small></div></div>
   <div id="typ"></div>
   <div id="ctx"></div>
   <div id="ep" hidden><div class="eptabs"><button type="button" data-t="e">Emoji</button><button type="button" data-t="s">Stickers</button><button type="button" data-t="g">GIFs</button></div><input id="gq" placeholder="Search GIFs" hidden autocomplete="off"><div id="epb"></div></div>
   <form id="send" onsubmit="return false"><div class="pill">
     <button type="button" class="ib" id="emo" aria-label="Emoji" title="Emoji"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></button>
     <input id="txt" placeholder="Message" autocomplete="off">
-    <input id="file" type="file" accept="image/*,video/*" hidden>
+    <input id="file" type="file" accept="image/*,video/*" multiple hidden>
     <button type="button" class="ib" id="att" aria-label="Attach photo or video" title="Attach photo or video"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5l-8.2 8.2a5 5 0 01-7-7l8.8-8.8a3.3 3.3 0 014.7 4.7l-8.9 8.9a1.7 1.7 0 01-2.4-2.4l8-8"/></svg></button>
     <button type="button" class="ib" id="cam" aria-label="Record round video" title="Round video message"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2"/></svg></button>
     <button type="button" class="ib" id="mic" aria-label="Record voice message" title="Voice message"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
@@ -2028,7 +2167,7 @@ html.kb #ai{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}
 })();
 </script>
 <div id="mm" hidden></div>
-<div id="attm" hidden><button type="button" id="aMedia"><span style="background:linear-gradient(135deg,#7cf0ff,#60a5fa)">🖼️</span>Photo or video</button><button type="button" id="aPoll"><span style="background:linear-gradient(135deg,#f0abfc,#a78bfa)">📊</span>Poll</button></div>
+<div id="attm" hidden><button type="button" id="aMedia"><span style="background:linear-gradient(135deg,#7cf0ff,#60a5fa)">🖼️</span>Photos or video</button><button type="button" id="aPoll"><span style="background:linear-gradient(135deg,#f0abfc,#a78bfa)">📊</span>Poll</button></div>
 <div id="pollm" hidden><div class="pm-box" role="dialog" aria-label="New poll"><b>📊 New poll</b><input id="pq" maxlength="140" placeholder="Ask a question"><div id="pos"></div><div class="pm-act"><button type="button" class="sp-btn" id="pCancel">Cancel</button><button type="button" class="sp-btn go" id="pGo">Create poll</button></div></div></div>
 <div id="toast" hidden role="status"></div>
 <div id="sv" hidden><div class="sv-bg" id="svBg"></div><button class="sv-nav" id="svPrevB" type="button" aria-label="Previous story">‹</button><div class="sv-card" id="svCard"><div class="sv-media" id="svMedia"></div><div id="svTap"></div><div class="sv-cap" id="svCap"></div><div class="sv-bars" id="svBars"></div><div class="sv-hd"><span class="pa" id="svAv"></span><div class="sv-who"><b id="svName"></b><small id="svTime"></small></div><button id="svDel" type="button" title="Delete story" hidden>🗑</button><button id="svX" type="button" title="Close" aria-label="Close stories">✕</button></div><div id="svList" hidden></div><div class="sv-ft"><button id="svViews" type="button" hidden>👁 0</button><div class="sv-reply" id="svReplyBox"><input id="svReply" maxlength="300" placeholder="Reply…" autocomplete="off"><div class="sv-rx"><button type="button">❤️</button><button type="button">🔥</button><button type="button">😂</button><button type="button">😮</button><button type="button">👏</button></div></div></div></div><button class="sv-nav" id="svNextB" type="button" aria-label="Next story">›</button></div>
@@ -2044,7 +2183,7 @@ html.kb #ai{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}
 <div id="inc" hidden><div class="incbox"><div id="iAv"></div><div id="iName"></div><div id="iKind"></div><div class="incb"><button id="iNo" type="button" class="red">Decline</button><button id="iYes" type="button" class="green">Accept</button></div></div></div>
 <div id="rv" hidden><div class="rvbox"><div class="ring"><video id="rvp" muted playsinline></video></div><div id="rvt">0:00</div>
 <div class="rvb"><button type="button" id="rvx">Cancel</button><button type="button" id="rvr" aria-label="Record"></button><button type="button" id="rvf">Flip</button></div></div></div>
-<div id="lb" onclick="this.classList.remove('on')"><img id="lbi" alt=""></div>
+<div id="pv" hidden role="dialog" aria-modal="true" aria-label="Photo viewer" tabindex="-1"><div id="pvBg"></div><div id="pvStage"><img id="pvImg" alt="" draggable="false"><div id="pvSpin" hidden></div><div id="pvErr" hidden>Photo unavailable<button type="button" id="pvRetry">Try again</button></div></div><div class="pv-top"><button type="button" class="pv-who" id="pvWho" title="Show in chat"><div id="pvAv"></div><div style="min-width:0"><b id="pvName"></b><small id="pvTime"></small></div></button><span id="pvCount"></span><div class="pv-acts"><button type="button" class="pv-b" id="pvZoom" title="Zoom (double-click)" aria-label="Zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></svg></button><a class="pv-b" id="pvDl" title="Download" aria-label="Download" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a><button type="button" class="pv-b" id="pvX" title="Close (Esc)" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div><button type="button" class="pv-nav" id="pvPrev" title="Previous (←)" aria-label="Previous photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="pv-nav" id="pvNext" title="Next (→)" aria-label="Next photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><div id="pvHint"></div><div class="pv-bot"><div id="pvCap"></div><div id="pvStrip"></div></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
@@ -2096,7 +2235,7 @@ const square = (file, size, q) => new Promise((res, rej) => {
     c.getContext("2d").drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, size, size); URL.revokeObjectURL(u); res(c.toDataURL("image/jpeg", q)); };
   img.onerror = rej; img.src = u;
 });
-let db, started = false, replyTo = null, pic = null, pref = null, chatOpen = false, onlineNames = new Set();
+let db, started = false, replyTo = null, pics = [], pref = null, chatOpen = false, onlineNames = new Set();
 let call = null, incoming = null, ringT = null, callTimer = null, actxC = null, pinned = true, gifUp = null, stk = null, gifSel = null, epTab = "e", gqTimer = null, rnd = null, rvStream = null, rvRec = null, rvChunks = [], rvT0 = 0, rvTimer = null, rvFacing = "user", rvCancel = false, lastDay = "", typers = [], lastTyping = 0, typingTimer = null, rec = null, recChunks = [], recT0 = 0, recTimer = null, recStream = null, voice = null, curAudio = null, editing = null, presenceRows = [], presenceUid = "", clockOffset = 0, vid = null, vidBusy = "";
 const nowMs = () => Date.now() + clockOffset;
 const ago = t => { const m = Math.max(0, Math.floor((nowMs() - t) / 60000)); return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.floor(m / 60) + " h ago" : Math.floor(m / 1440) + " d ago"; };
@@ -2155,22 +2294,44 @@ async function toggleRec() {
 const CH = 3000000;
 const SL = 2100000;
 const slice64 = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = rej; r.readAsDataURL(b); });
-async function putMedia(id, blob, type) {
+async function putMedia(id, blob, type, quiet) {
   const n = Math.max(1, Math.ceil(blob.size / SL)); let done = 0;
   try {
     for (let i = 0; i < n; i += 4) {
       await Promise.all([...Array(Math.min(4, n - i)).keys()].map(async j => {
         const k = i + j, part = await slice64(blob.slice(k * SL, (k + 1) * SL));
         await db.ref("media/" + id + "/c/p" + String(k).padStart(5, "0")).set(part);
-        done++; if (n > 2) { vidBusy = "Uploading " + Math.round(done / n * 100) + "%…"; renderCtx(); }
+        done++; if (n > 2 && !quiet) { vidBusy = "Uploading " + Math.round(done / n * 100) + "%…"; renderCtx(); }
       }));
     }
     await db.ref("media/" + id + "/meta").set({ n, type, v: 2, size: blob.size });
-  } finally { vidBusy = ""; renderCtx(); }
+  } finally { if (!quiet) { vidBusy = ""; renderCtx(); } }
 }
 const b64 = t => { const bin = atob(t), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
 const dataBlob = u => { const i = u.indexOf(","); return new Blob([b64(u.slice(i + 1))], { type: (/^data:([^;,]+)/.exec(u) || [])[1] || "image/jpeg" }); };
 const imgId = s => typeof s === "string" && s.startsWith("media:") ? s.split(":")[1] || "" : "";
+const MID = /^[-\w]{6,40}$/;
+// the photos of a message: an album (2-10 photos) or the single "image" pointer; old messages may carry a data: URL
+function msgPics(m) {
+  if (!m || m.expired) return [];
+  const al = Array.isArray(m.album) ? m.album : m.album && typeof m.album === "object" ? Object.values(m.album) : [];
+  const out = al.filter(x => x && MID.test(String(x.id))).slice(0, 10).map(x => ({ id: String(x.id), w: +x.w || 0, h: +x.h || 0 }));
+  if (out.length) return out;
+  if (typeof m.image === "string" && /^data:image\/(jpeg|png|webp|gif);base64,/.test(m.image)) return [{ src: m.image, w: 0, h: 0 }];
+  if (typeof m.image === "string" && m.image.startsWith("media:")) {
+    const [, id, dim] = m.image.split(":"), dm = /^(\d+)x(\d+)$/.exec(dim || "");
+    if (MID.test(id || "")) return [{ id, w: dm ? +dm[1] : 0, h: dm ? +dm[2] : 0 }];
+  }
+  return [];
+}
+const allMedia = m => {
+  if (!m) return [];
+  const ids = [m.video, m.voice, m.round, m.agif].filter(x => x && x.id).map(x => String(x.id));
+  if (imgId(m.image)) ids.push(imgId(m.image));
+  const al = Array.isArray(m.album) ? m.album : m.album && typeof m.album === "object" ? Object.values(m.album) : [];
+  al.forEach(x => { if (x && x.id) ids.push(String(x.id)); });
+  return [...new Set(ids)].filter(id => MID.test(id));
+};
 // push() keys start with the time, so a key built from a time lets us ask for "everything up to then" without an index
 const PUSH_CHARS = "-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz";
 const keyUpTo = ts => { let s = ""; for (let i = 0; i < 8; i++) { s = PUSH_CHARS.charAt(ts % 64) + s; ts = Math.floor(ts / 64); } return s + "zzzzzzzzzzzz"; };
@@ -2185,7 +2346,7 @@ async function getMediaBlob(id) {
   const u = typeof x.data === "string" ? x.data : Object.keys(x.c || {}).sort().map(k => x.c[k]).join("");
   return await (await fetch(u)).blob();
 }
-function updateGo() { $("go").hidden = !($("txt").value.trim() || pic || vid || voice || rnd || gifUp || editing); }
+function updateGo() { $("go").hidden = !($("txt").value.trim() || pics.length || vid || voice || rnd || gifUp || editing); }
 async function rvStart() {
   if (rvStream) rvStream.getTracks().forEach(t => t.stop());
   try {
@@ -2371,11 +2532,12 @@ function openMenu(key, m, anchor) {
   act("↩ Reply", () => { startReply(key, m); mm.hidden = true; });
   tgMenu(act, key, m);
   const mineM = m.uid ? m.uid === myUid() : m.name === getName();
-  if (mineM && !m.poll) act("✎ Edit", () => { editing = { key, media: !!(m.image || m.video) }; $("txt").value = m.text || ""; renderCtx(); $("txt").focus(); mm.hidden = true; });
+  if (mineM && !m.poll && !m.sticker) act("✎ Edit", () => { editing = { key, media: !!(m.image || m.album || m.video || m.voice || m.round || m.agif || m.gif) }; $("txt").value = m.text || ""; renderCtx(); $("txt").focus(); mm.hidden = true; });
   if (mineM || localStorage.getItem("chatAdmin") === "1") {
     const d = act("🗑 Delete", () => {
       if (!d.dataset.arm) { d.dataset.arm = "1"; d.textContent = "Tap again to delete"; return; }
-      db.ref("messages/" + key).remove(); if (m.video && m.video.id) db.ref("media/" + m.video.id).remove(); if (m.voice && m.voice.id) db.ref("media/" + m.voice.id).remove(); if (m.round && m.round.id) db.ref("media/" + m.round.id).remove(); if (m.agif && m.agif.id) db.ref("media/" + m.agif.id).remove(); const pid = imgId(m.image); if (pid) db.ref("media/" + pid).remove(); mm.hidden = true;
+      mm.hidden = true;
+      db.ref("messages/" + key).remove().then(() => { allMedia(m).forEach(id => db.ref("media/" + id).remove().catch(() => {})); }, err => note("Could not delete (" + (err.code || "error") + ")."));
     }, "danger");
   }
   mm.hidden = false;
@@ -2386,7 +2548,7 @@ function openMenu(key, m, anchor) {
 const readURL = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
 function pickVideo(f) {
   if (f.size > 150 * 1048576) return note("That video is over 150 MB, which is too big for the free database.");
-  vid = { blob: f, type: f.type || "video/mp4", size: f.size }; pic = null; gifUp = null; renderCtx();
+  vid = { blob: f, type: f.type || "video/mp4", size: f.size }; clearPics(); gifUp = null; renderCtx();
 }
 function setPresence(on) {
   if (!pref) return;
@@ -2397,14 +2559,18 @@ function setPresence(on) {
 const note = t => { $("msgs").insertAdjacentHTML("beforeend", '<div id="note"></div>'); $("msgs").lastChild.textContent = t; };
 const chip = (x, ...kids) => { const d = document.createElement("div"); d.className = "chip"; const b = document.createElement("button"); b.type = "button"; b.textContent = "×"; b.onclick = x; d.append(...kids, b); return d; };
 const renderCtx = () => {
-  const c = $("ctx"); c.innerHTML = ""; updateGo();
-  if (replyTo) c.append(chip(() => { replyTo = null; renderCtx(); }, "Replying to " + replyTo.name + ": " + (replyTo.text || "attachment").slice(0, 60)));
+  const c = $("ctx"), keepTray = c.querySelector(".tray"); c.innerHTML = ""; updateGo();
+  if (replyTo) {
+    const kids = []; if (replyTo.pic && imgUrl[replyTo.pic]) { const t = document.createElement("img"); t.className = "qth"; t.src = imgUrl[replyTo.pic]; t.alt = ""; kids.push(t); }
+    kids.push("Replying to " + replyTo.name + ": " + (replyTo.text || "attachment").slice(0, 60));
+    c.append(chip(() => { replyTo = null; renderCtx(); }, ...kids));
+  }
   if (rec) c.append(chip(() => rec && rec.cancel(), "● Recording " + fmt((Date.now() - recT0) / 1000) + " (tap the mic to send)"));
   if (editing) c.append(chip(() => { editing = null; $("txt").value = ""; renderCtx(); }, "Editing message"));
   if (gifUp) c.append(chip(() => { gifUp = null; renderCtx(); }, "GIF ready (" + (gifUp.size / 1048576).toFixed(1) + " MB)"));
   if (vidBusy) c.append(chip(() => {}, vidBusy));
   if (vid) c.append(chip(() => { vid = null; renderCtx(); }, "Video ready (" + (vid.size / 1048576).toFixed(1) + " MB)"));
-  if (pic) { const i = document.createElement("img"); i.src = pic; c.append(chip(() => { pic = null; renderCtx(); }, i)); }
+  if (pics.length) c.append(trayEl(keepTray));
 };
 const compress = (file, max, q) => new Promise((res, rej) => {
   const img = new Image(), u = URL.createObjectURL(file);
@@ -2413,6 +2579,204 @@ const compress = (file, max, q) => new Promise((res, rej) => {
     c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); compress.dims = [c.width, c.height]; res(c.toDataURL("image/jpeg", q)); };
   img.onerror = rej; img.src = u;
 });
+// ---------- photos: pick up to 10 at once, shrink them in the browser, keep them in a tray until sent ----------
+const MAXPICS = 10, PIC_MAX = 1280, PIC_LIMIT = 700000;
+const canvasBlob = (c, type, q) => new Promise(r => { try { c.toBlob(b => r(b), type, q); } catch (e) { r(null); } });
+const decodeImg = file => new Promise((res, rej) => {
+  const i = new Image(), u = URL.createObjectURL(file);
+  i.onload = () => { URL.revokeObjectURL(u); res(i); }; i.onerror = () => { URL.revokeObjectURL(u); rej(new Error("decode")); }; i.src = u;
+});
+// returns { blob, w, h }. JPEG, or WebP when the picture may have see-through parts (JPEG would turn them black).
+// Each call returns its own size, so several photos can be shrunk at the same time.
+async function shrinkImg(file, max, q) {
+  const img = await decodeImg(file), W = img.naturalWidth, H = img.naturalHeight;
+  if (!W || !H) throw new Error("decode");
+  const alpha = /png|webp|gif|avif|svg/i.test(file.type || "");
+  let last = null;
+  for (const [mx, qq] of [[max, q], [Math.round(max * .8), q - .1], [Math.round(max * .62), q - .2]]) {
+    const k = Math.min(1, mx / Math.max(W, H)), c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(W * k)); c.height = Math.max(1, Math.round(H * k));
+    const x = c.getContext("2d"); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
+    x.drawImage(img, 0, 0, c.width, c.height);
+    let blob = null;
+    if (alpha) {
+      const b = await canvasBlob(c, "image/webp", qq);
+      if (b && b.type === "image/webp") blob = b;
+      else { x.globalCompositeOperation = "destination-over"; x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); }  // no WebP encoder (Safari): white behind
+    }
+    if (!blob) blob = await canvasBlob(c, "image/jpeg", qq);
+    if (!blob) throw new Error("encode");
+    last = { blob, w: c.width, h: c.height };
+    if (blob.size <= PIC_LIMIT * .72) break;
+  }
+  if (last.blob.size > PIC_LIMIT) throw new Error("big");
+  return last;
+}
+function clearPics() { pics.forEach(p => { if (p.url) URL.revokeObjectURL(p.url); }); pics = []; }
+const isImgFile = f => /^image\//.test(f.type || "") || (!f.type && /\.(jpe?g|png|webp|gif|heic|heif|avif|bmp)$/i.test(f.name || ""));
+async function addFiles(list) {
+  const files = [...(list || [])].filter(Boolean);
+  if (!files.length) return;
+  if (editing) return toast("Finish editing the message first");
+  const imgs = files.filter(isImgFile), vids = files.filter(f => /^video\//.test(f.type || ""));
+  // one GIF or one video on its own keeps the old behaviour (animated GIF / video message)
+  if (files.length === 1 && !pics.length) {
+    const f = files[0];
+    if (f.type === "image/gif") { if (f.size > 20 * 1048576) return note("That GIF is over 20 MB."); gifUp = { blob: f, size: f.size }; vid = null; return renderCtx(); }
+    if (vids.length) return pickVideo(f);
+  }
+  if (!imgs.length) return toast(vids.length ? "Videos are sent one at a time" : "Only photos and videos can be sent");
+  if (vids.length) toast("Videos are sent one at a time, so only the photos were added");
+  const room = MAXPICS - pics.length;
+  if (room <= 0) return toast("Up to " + MAXPICS + " photos in one message");
+  if (imgs.length > room) toast("Up to " + MAXPICS + " photos in one message: added " + room);
+  vid = null; gifUp = null;
+  const slots = imgs.slice(0, room).map(f => ({ busy: true, file: f }));
+  pics.push(...slots); renderCtx();
+  let bad = 0;
+  await Promise.all(slots.map(async s => {
+    try { const r = await shrinkImg(s.file, PIC_MAX, .82); Object.assign(s, r, { url: URL.createObjectURL(r.blob) }); }
+    catch (e) { s.bad = true; bad++; }
+    s.busy = false; s.file = null;
+    if (!pics.includes(s) && s.url) { URL.revokeObjectURL(s.url); s.url = ""; }   // removed while it was being prepared
+  }));
+  pics = pics.filter(s => !s.bad);
+  if (bad) toast(bad === 1 ? "One photo could not be read" : bad + " photos could not be read");
+  renderCtx();
+}
+let traySig = "", trayN = 0;
+function trayEl(keep) {
+  const sig = pics.map(p => p.busy ? "…" : p.url).join("|");
+  if (keep && sig === traySig) return keep;
+  const grew = pics.length > trayN; traySig = sig; trayN = pics.length;
+  const t = document.createElement("div"); t.className = "tray";
+  const hd = document.createElement("div"); hd.className = "tray-hd";
+  const b = document.createElement("b"); b.textContent = pics.length === 1 ? "1 photo" : pics.length + " photos";
+  const sub = document.createElement("span"); sub.textContent = pics.some(p => p.busy) ? "preparing…" : pics.length >= MAXPICS ? "maximum reached" : "add a caption, then send";
+  const sp = document.createElement("i"); sp.className = "sp"; hd.append(b, sub, sp);
+  if (pics.length > 1) { const cl = document.createElement("button"); cl.type = "button"; cl.textContent = "Remove all"; cl.onclick = () => { clearPics(); renderCtx(); }; hd.append(cl); }
+  const row = document.createElement("div"); row.className = "tray-row";
+  pics.forEach((p, i) => {
+    const th = document.createElement("div"); th.className = "tth" + (p.busy ? " busy" : "");
+    if (!p.busy) {
+      const im = document.createElement("img"); im.src = p.url; im.alt = "Photo " + (i + 1); im.draggable = false; th.append(im);
+      th.tabIndex = 0; th.setAttribute("role", "button"); th.title = "Preview";
+      const view = () => { const ready = pics.filter(x => !x.busy); openLocal(ready, ready.indexOf(p)); };
+      th.onclick = view; th.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); view(); } };
+    }
+    const n = document.createElement("span"); n.className = "tn"; n.textContent = i + 1;
+    const x = document.createElement("button"); x.type = "button"; x.className = "tx"; x.textContent = "✕"; x.title = "Remove"; x.setAttribute("aria-label", "Remove photo " + (i + 1));
+    x.onclick = ev => { ev.stopPropagation(); pics = pics.filter(q => q !== p); if (p.url) URL.revokeObjectURL(p.url); renderCtx(); };
+    th.append(n, x); row.append(th);
+  });
+  if (pics.length < MAXPICS) { const a = document.createElement("button"); a.type = "button"; a.className = "tadd"; a.textContent = "+"; a.title = "Add more photos"; a.setAttribute("aria-label", "Add more photos"); a.onclick = () => $("file").click(); row.append(a); }
+  t.append(hd, row);
+  const old = keep && keep.querySelector(".tray-row");
+  requestAnimationFrame(() => { row.scrollLeft = grew ? row.scrollWidth : old ? old.scrollLeft : 0; });
+  return t;
+}
+// ---------- photos in a message: one photo, or an album laid out in justified rows (Telegram style) ----------
+const ROWS = { 2: [2], 3: [1, 2], 4: [2, 2], 5: [2, 3], 6: [3, 3], 7: [2, 2, 3], 8: [2, 3, 3], 9: [3, 3, 3], 10: [3, 3, 4] };
+const clampAr = (a, lo, hi) => Math.max(lo, Math.min(hi, a || 1));
+// list items: { id } (photo in media/<id>) or { src } (data:/blob: URL), with natural w and h when known
+function picsBox(list, info, local) {
+  const box = document.createElement("div"); box.className = "phs";
+  let W;
+  if (list.length === 1) {
+    const p = list[0], ar = clampAr(p.w && p.h ? p.w / p.h : 4 / 3, .62, 2.4);
+    W = Math.round(Math.min(320, 340 * ar));
+    const r = document.createElement("div"); r.className = "alb-r"; r.style.aspectRatio = ar.toFixed(4);
+    r.append(picCell(p, 0, ar, info, local)); box.append(r);
+  } else {
+    W = 340; let i = 0;
+    (ROWS[list.length] || [list.length]).forEach(c => {
+      const items = list.slice(i, i + c), ars = items.map(p => clampAr(p.w && p.h ? p.w / p.h : 1, c === 1 ? 1.25 : .62, c === 1 ? 2.4 : 2));
+      const r = document.createElement("div"); r.className = "alb-r"; r.style.aspectRatio = ars.reduce((a, b) => a + b, 0).toFixed(4);
+      items.forEach((p, j) => r.append(picCell(p, i + j, ars[j], info, local)));
+      box.append(r); i += c;
+    });
+  }
+  return { el: box, w: W };
+}
+function picCell(p, idx, ar, info, local) {
+  const c = document.createElement("div"); c.className = "pcell"; c.style.setProperty("--a", ar.toFixed(4));
+  if (!local) { c.dataset.ph = "1"; c._p = p; c._info = info; c._idx = idx; c.tabIndex = 0; c.setAttribute("role", "button"); c.setAttribute("aria-label", "Open photo" + (info && info.n > 1 ? " " + (idx + 1) + " of " + info.n : "")); }
+  const fail = () => {
+    c.classList.add("ok"); if (c.querySelector(".perr")) return;
+    const e = document.createElement("div"); e.className = "perr"; e.textContent = "Photo unavailable · tap to retry";
+    e.onclick = ev => { ev.stopPropagation(); e.remove(); c.classList.remove("ok"); c._load(); }; c.append(e);
+  };
+  const show = u => {
+    const i = new Image(); i.alt = ""; i.decoding = "async"; i.draggable = false;
+    i.onload = () => { c.classList.add("ok"); const o = c.querySelector("img:not(:last-of-type)"); if (o) o.remove(); };
+    i.onerror = fail; i.src = u; c.append(i);
+  };
+  c._load = () => { if (p.src) show(p.src); else loadImgUrl(p.id).then(show, fail); };
+  if (p.src) show(p.src); else if (imgUrl[p.id]) show(imgUrl[p.id]); else lazyIO.observe(c);
+  if (!local) {
+    // a tap opens the viewer; a drag (scrolling, swipe to reply) does not
+    c.addEventListener("pointerdown", e => { c._d = [e.clientX, e.clientY]; });
+    c.addEventListener("click", e => { const d = c._d; if (d && Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 10) return; if (c.querySelector(".perr")) return; openViewerAt(c); });
+    c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openViewerAt(c); } });
+  }
+  return c;
+}
+// ---------- sending photos: up to 3 upload side by side; the message shows right away with a progress ring ----------
+function pendEl(list, text) {
+  const w = document.createElement("div"); w.className = "pend me";
+  const b = document.createElement("div"); b.className = "bub media";
+  const { el, w: W } = picsBox(list.map(p => ({ src: p.url, w: p.w, h: p.h })), null, true);
+  b.style.width = (W + 6) + "px"; b.append(el);
+  const ring = document.createElement("div"); ring.className = "pring spin";
+  ring.innerHTML = '<svg viewBox="0 0 54 54"><circle class="tr" cx="27" cy="27" r="24"/><circle class="pg" cx="27" cy="27" r="24" stroke-dasharray="150.8" stroke-dashoffset="113"/></svg><span></span>';
+  el.append(ring);
+  if (text) { const c = document.createElement("div"); c.className = "cap"; c.textContent = text; b.append(c); }
+  const st = document.createElement("div"); st.className = "pst"; b.append(st);
+  w.append(b); return w;
+}
+function sendPhotos(data, list) {
+  const box = $("msgs"), e0 = box.querySelector(".empty"); if (e0) e0.remove();
+  const pend = pendEl(list, data.text), ring = pend.querySelector(".pring"), st = pend.querySelector(".pst");
+  box.append(pend); pinned = true; box.scrollTop = box.scrollHeight;
+  const ref = db.ref("messages").push(); pend.dataset.pk = ref.key;
+  const total = list.length; let runId = 0;
+  const prog = (done, id) => {
+    if (id !== runId || pend.classList.contains("fail")) return;   // a photo that finished after a failure must not hide the Retry button
+    const f = done / total; ring.classList.toggle("spin", done === 0);
+    ring.querySelector(".pg").style.strokeDashoffset = String(150.8 * (1 - Math.max(.08, f)));
+    ring.querySelector("span").textContent = total > 1 ? done + "/" + total : Math.round(f * 100) + "%";
+    st.textContent = total > 1 ? "Sending " + Math.min(total, done + 1) + " of " + total + "…" : "Sending…";
+  };
+  const discard = () => {
+    pend.remove(); list.forEach(p => { if (p.up) db.ref("media/" + p.id).remove().catch(() => {}); if (p.url && imgUrl[p.id] !== p.url) URL.revokeObjectURL(p.url); });
+  };
+  const run = async () => {
+    const id = ++runId; pend.classList.remove("fail"); ring.hidden = false; st.textContent = "";
+    const q = list.filter(p => !p.up); let done = total - q.length, stop = false; prog(done, id);
+    await Promise.all([...Array(Math.min(3, q.length))].map(async () => {
+      while (q.length && !stop) {
+        const p = q.shift();
+        try { await putMedia(p.id, p.blob, p.blob.type || "image/jpeg", true); } catch (err) { stop = true; throw err; }
+        p.up = true; done++; prog(done, id);
+      }
+    }));
+    // our own photos show from memory: no need to download them again
+    list.forEach(p => { imgUrl[p.id] = p.url; imgP[p.id] = Promise.resolve(p.url); imgType[p.id] = p.blob.type; });
+    st.textContent = "Sending…";
+    await ref.set(data);
+    pend.classList.add("done");
+  };
+  const go = () => run().catch(err => {
+    if (!pend.isConnected) box.append(pend);   // the database refused the message after showing it
+    pend.classList.add("fail"); ring.hidden = true; st.textContent = "";
+    const msg = document.createElement("span");
+    msg.textContent = err && err.code === "PERMISSION_DENIED" ? "Not sent: the database refused it (it may be full)" : "Not sent (" + ((err && (err.code || err.message)) || "error") + ")";
+    const rt = document.createElement("button"); rt.type = "button"; rt.className = "rt"; rt.textContent = "↻ Retry"; rt.onclick = go;
+    const dx = document.createElement("button"); dx.type = "button"; dx.textContent = "Discard"; dx.onclick = discard;
+    st.append(msg, rt, dx);
+  });
+  go();
+}
 const getName = () => (localStorage.getItem("chatName") || "Guest");
 
 const ADMIN_HASH = "ebfb7346e11e04780dc9b2129b92e6d8417147e3e34e630cc205ff558d127d64"; // SHA-256 of your admin password (used with /refresh <password> in the chat)
@@ -2442,19 +2806,18 @@ try {
 
 // ---------- messages: only the newest page is loaded; older pages on demand ----------
 const PAGE = 30;
-let moreState = "none", addQ = [], addT = 0, picDim = null;
-const imgP = {}, imgUrl = {};
+let moreState = "none", addQ = [], addT = 0;
+const imgP = {}, imgUrl = {}, imgType = {};
 const isMine = m => m.uid ? m.uid === myUid() : m.name === getName();
 const stickBottom = () => { if (pinned) $("msgs").scrollTop = $("msgs").scrollHeight; };
 const msgErr = err => note("Could not load messages (" + ((err && err.code) || "error") + "). Check your Realtime Database rules.");
 // photos and GIFs are fetched once per session and reused when a message is redrawn (reaction, edit)
-const loadImgUrl = id => imgP[id] || (imgP[id] = getMediaBlob(id).then(bl => { if (!/^image\//.test(bl.type)) throw new Error("bad"); return (imgUrl[id] = URL.createObjectURL(bl)); }).catch(e => { delete imgP[id]; throw e; }));
+const loadImgUrl = id => imgP[id] || (imgP[id] = getMediaBlob(id).then(bl => { if (!/^image\//.test(bl.type)) throw new Error("bad"); imgType[id] = bl.type; return (imgUrl[id] = URL.createObjectURL(bl)); }).catch(e => { delete imgP[id]; throw e; }));
 const lazyIO = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { lazyIO.unobserve(x.target); if (x.target._load) x.target._load(); } }), { root: $("msgs"), rootMargin: "400px 0px" });
 function lazyImg(b, id, w, h, gif) {
   const mk = u => {
     const i = document.createElement("img"); i.className = gif ? "gifimg" : "pic"; i.decoding = "async"; i.alt = gif ? "GIF" : ""; i.src = u;
     if (w && h) { i.style.width = Math.round(w * Math.min(1, 260 / h)) + "px"; i.style.aspectRatio = w + " / " + h; i.style.height = "auto"; }
-    if (!gif) i.onclick = () => { $("lbi").src = u; $("lb").classList.add("on"); };
     return i;
   };
   if (imgUrl[id]) { const i = mk(imgUrl[id]); i.onload = stickBottom; b.append(i); return; }
@@ -2480,20 +2843,22 @@ function buildMsg(snap) {
   s.textContent = m.name; if (mineMsg) s.style.display = "none";
   b.append(s);
   if (m.reply) {
-    const q = document.createElement("div"); q.className = "quote"; q.textContent = m.reply.name + ": " + (m.reply.text || "attachment");
+    const q = document.createElement("div"); q.className = "quote";
+    const rtx = String(m.reply.name || "") + ": " + (m.reply.text || "attachment"), rp = MID.test(String(m.reply.pic || "")) ? String(m.reply.pic) : "";
+    if (rp) {
+      // reply to a photo: small preview of it next to the quote
+      q.classList.add("qp"); const th = document.createElement("img"); th.className = "qth"; th.alt = ""; th.draggable = false;
+      if (imgUrl[rp]) th.src = imgUrl[rp]; else { th._load = () => loadImgUrl(rp).then(u => { th.src = u; }, () => th.remove()); lazyIO.observe(th); }
+      const qt = document.createElement("span"); qt.className = "qtx"; qt.textContent = rtx; q.append(th, qt);
+    } else q.textContent = rtx;
     q.onclick = () => jumpTo(m.reply.id, 10);
     b.append(q);
   }
-  if (typeof m.image === "string" && m.image.startsWith("data:image/")) {
-    // old messages that still carry the photo inside the message
-    const i = document.createElement("img"); i.className = "pic"; i.decoding = "async"; i.src = m.image;
-    i.onload = stickBottom;
-    i.onclick = () => { $("lbi").src = m.image; $("lb").classList.add("on"); };
-    b.append(i);
-  } else if (typeof m.image === "string" && m.image.startsWith("media:")) {
-    // new photos live in media/<id>; the message only keeps "media:<id>:<w>x<h>"
-    const [, id, dim] = m.image.split(":"), dm = /^(\d+)x(\d+)$/.exec(dim || "");
-    if (id) lazyImg(b, id, dm ? +dm[1] : 0, dm ? +dm[2] : 0, false);
+  // photos: one or an album; each lives in media/<id> and the message only keeps pointers
+  const pl = msgPics(m);
+  if (pl.length) {
+    const pb = picsBox(pl, { key: snap.key, name: m.name, ts: m.createdAt || 0, text: m.text || "", n: pl.length });
+    b.classList.add("media"); b.style.width = (pb.w + 6) + "px"; b.append(pb.el);
   }
   if (m.video && m.video.id) {
     const vb = document.createElement("button"); vb.type = "button"; vb.className = "vbtn";
@@ -2550,6 +2915,7 @@ function buildMsg(snap) {
   if (m.text) {
     const eo = !m.image && !m.video && !m.voice && !m.round && !m.agif && !m.gif && !m.sticker && !m.poll && !m.reply && emojiOnly(m.text);
     if (eo) { b.classList.add("noBg", "emo"); const w = document.createElement("div"); w.className = "bigemo"; eo.forEach(g => w.append(animEmoji(g, eo.length === 1 ? 112 : 70))); w.onclick = ev => { ev.stopPropagation(); const hit = ev.target.closest && ev.target.closest(".aemo"); w.querySelectorAll(".aemo").forEach(x => { if (x !== hit && x._replay) x._replay(); }); screenFx(eo[0]); burstAt(w, eo, 8); }; b.append(w); }
+    else if (pl.length) { const cp = document.createElement("div"); cp.className = "cap"; cp.append(richText(m.text, el)); b.append(cp); }
     else b.append(richText(m.text, el));
   }
   if (m.expired) { const x = document.createElement("div"); x.className = "exp"; x.textContent = "Media expired (older than " + CLEAN_DAYS + " days)"; b.append(x); }
@@ -2565,6 +2931,7 @@ function buildMsg(snap) {
   const ft = document.createElement("div"); ft.className = "mf"; ft.append(tstr);
   if (mineMsg) { const tk = document.createElement("span"); tk.className = "tick"; tk.dataset.ts = m.createdAt || 0; setTick(tk); ft.append(tk); }
   b.append(ft);
+  if (pl.length && !m.text && !m.reactions) b.classList.add("bare");   // photo only: the time sits on the photo
   const mb = document.createElement("button"); mb.className = "mb"; mb.type = "button"; mb.textContent = "⋯"; mb.title = "React, edit, delete";
   mb.onclick = ev => { ev.stopPropagation(); openMenu(snap.key, m, mb); };
   b.oncontextmenu = ev => { ev.preventDefault(); openMenu(snap.key, m, b); };
@@ -2599,6 +2966,7 @@ function placeMsgs(snaps) {
   const box = $("msgs"), byKey = new Map();
   snaps.forEach(sn => { if (sn.val() && !document.getElementById("m-" + sn.key)) byKey.set(sn.key, sn); });
   if (!byKey.size) return;
+  byKey.forEach((sn, k) => { const pe = box.querySelector('.pend[data-pk="' + k + '"]'); if (pe) pe.remove(); });
   const fresh = [...byKey.values()].sort((a, b) => a.key < b.key ? -1 : 1);
   const e0 = box.querySelector(".empty"); if (e0) e0.remove();
   const near = box.scrollHeight - box.scrollTop - box.clientHeight < 140;
@@ -2616,6 +2984,7 @@ function placeMsgs(snaps) {
     }
   });
   box.append(tail);
+  box.querySelectorAll(":scope > .pend").forEach(pe => box.append(pe));
   if (relay) relayDays();
   regroup();
   if (near || mineNew) box.scrollTop = box.scrollHeight;
@@ -2756,11 +3125,10 @@ async function cleanOldMedia(manual) {
   const cutoff = nowMs() - CLEAN_DAYS * 864e5, snap = await db.ref("messages").orderByKey().endAt(keyUpTo(cutoff)).once("value"), ops = []; let n = 0;
   snap.forEach(c => {
     const m = c.val(); if (!m || m.expired || (m.createdAt && m.createdAt > cutoff)) return;
-    const ids = [m.video, m.voice, m.round, m.agif].filter(x => x && x.id).map(x => x.id);
-    if (imgId(m.image)) ids.push(imgId(m.image));
-    if (!ids.length && !m.image) return;
+    const ids = allMedia(m);
+    if (!ids.length && !m.image && !m.album) return;
     ids.forEach(id => ops.push(db.ref("media/" + id).remove()));
-    ops.push(c.ref.update({ expired: true, image: null, video: null, voice: null, round: null, agif: null })); n++;
+    ops.push(c.ref.update({ expired: true, image: null, album: null, video: null, voice: null, round: null, agif: null })); n++;
   });
   await Promise.all(ops); localStorage.setItem("lastClean", String(Date.now()));
   if (manual) note(n ? "Cleaned the media of " + n + " old messages." : "Nothing older than " + CLEAN_DAYS + " days to clean.");
@@ -2792,17 +3160,7 @@ $("rvr").onclick = () => {
   rvTimer = setInterval(() => { $("rvt").textContent = fmt((Date.now() - rvT0) / 1000); }, 500);
 };
 $("emo").onclick = ev => { ev.stopPropagation(); $("ep").hidden = !$("ep").hidden; if (!$("ep").hidden) epShow(epTab); };
-$("file").onchange = async () => {
-  const f = $("file").files[0]; $("file").value = ""; if (!f) return;
-  if (f.type === "image/gif") { if (f.size > 20 * 1048576) return note("That GIF is over 20 MB."); gifUp = { blob: f, size: f.size }; pic = null; vid = null; return renderCtx(); }
-  if (f.type.startsWith("video/")) return pickVideo(f);
-  try {
-    let d = await compress(f, 1000, .65);
-    if (d.length > 300000) d = await compress(f, 700, .5);
-    if (d.length > 300000) return note("That image is too large.");
-    pic = d; picDim = compress.dims; vid = null; gifUp = null; renderCtx();
-  } catch (e) { note("Could not read that image."); }
-};
+$("file").onchange = () => { const fs = [...$("file").files]; $("file").value = ""; addFiles(fs); };
 $("nm").addEventListener("input", () => { localStorage.setItem("chatName", $("nm").value.trim().slice(0, 24)); paintMe(); });
 $("nm").addEventListener("change", () => { if (db && myUid()) db.ref("profiles/" + myUid()).once("value").then(x => { if (x.exists()) x.ref.update({ name: getName() }); }); });
 $("meav").onclick = e => {
@@ -2838,27 +3196,45 @@ $("send").addEventListener("submit", async e => {
     else note("Wrong admin password.");
     return;
   }
-  if ((!text && !pic && !vid && !voice && !rnd && !gifUp && !stk && !gifSel && !pollDraft) || !db) return;
-  $("txt").value = "";
-  const data = { uid: myUid(), name: getName(), text: text.slice(0, 500), createdAt: firebase.database.ServerValue.TIMESTAMP };
-  if (replyTo) data.reply = { id: replyTo.id, name: replyTo.name, text: replyTo.text.slice(0, 80) };
-  // the photo goes to media/<id>; the message only keeps a short pointer, so the message list stays small
-  const pc = pic, pd = picDim; let pid = ""; if (pc) { pid = db.ref("media").push().key; data.image = "media:" + pid + (pd ? ":" + pd[0] + "x" + pd[1] : ""); }
-  const v = vid; if (v) data.video = { id: db.ref("media").push().key, size: v.size };
-  const vc = voice; if (vc) data.voice = { id: db.ref("media").push().key, dur: vc.dur, size: vc.size };
-  const rd = rnd; if (rd) data.round = { id: db.ref("media").push().key, dur: rd.dur, size: rd.size };
-  const ga = gifUp; if (ga) data.agif = { id: db.ref("media").push().key, size: ga.size };
-  if (stk) data.sticker = stk; if (gifSel) data.gif = gifSel; if (pollDraft) data.poll = pollDraft;
-  replyTo = null; pollDraft = null; pic = null; picDim = null; vid = null; voice = null; rnd = null; gifUp = null; stk = null; gifSel = null; renderCtx();
-  const warn = setTimeout(() => $("msgs").insertAdjacentHTML("beforeend", '<div id="note">Not saved yet. Check: 1) your config values, 2) the databaseURL is exactly the one shown in Realtime Database, 3) the rules are published.</div>'), (v || vc || rd || ga) ? 600000 : pc ? 30000 : 6000);
+  // stickers, GIFs from the search, polls, voice notes and round videos go out on their own:
+  // the typed text and the photos in the tray stay in the composer
+  const quiet = !!(stk || gifSel || pollDraft || voice || rnd);
+  if (!db) { if (quiet || text || pics.length || vid || gifUp) note("Not connected to Firebase yet."); return; }
+  if (!quiet && !text && !pics.length && !vid && !gifUp) return;
+  if (!quiet && pics.some(p => p.busy)) return toast("One moment, the photos are still being prepared…");
+  const data = { uid: myUid(), name: getName(), text: quiet ? "" : text.slice(0, 500), createdAt: firebase.database.ServerValue.TIMESTAMP };
+  if (replyTo) { data.reply = { id: replyTo.id || "", name: replyTo.name, text: String(replyTo.text || "").slice(0, 80) }; if (MID.test(replyTo.pic || "")) data.reply.pic = replyTo.pic; }
+  const newId = () => db.ref("media").push().key, up = []; let album = null;
+  if (quiet) {
+    if (stk) { data.sticker = stk; stk = null; }
+    else if (gifSel) { data.gif = gifSel; gifSel = null; }
+    else if (pollDraft) { data.poll = pollDraft; pollDraft = null; }
+    else if (voice) { data.voice = { id: newId(), dur: voice.dur, size: voice.size }; up.push([data.voice.id, voice.blob, voice.type]); voice = null; }
+    else if (rnd) { data.round = { id: newId(), dur: rnd.dur, size: rnd.size }; up.push([data.round.id, rnd.blob, rnd.type]); rnd = null; }
+  } else {
+    $("txt").value = "";
+    if (pics.length) {
+      // photos go to media/<id>; the message keeps short pointers. "image" = the first photo, so older copies of the site still show it
+      album = pics; pics = [];
+      album.forEach(p => { p.id = newId(); });
+      data.image = "media:" + album[0].id + ":" + album[0].w + "x" + album[0].h;
+      if (album.length > 1) data.album = album.map(p => ({ id: p.id, w: p.w, h: p.h }));
+    } else {
+      if (vid) { data.video = { id: newId(), size: vid.size }; up.push([data.video.id, vid.blob, vid.type]); vid = null; }
+      if (gifUp) { data.agif = { id: newId(), size: gifUp.size }; up.push([data.agif.id, gifUp.blob, "image/gif"]); gifUp = null; }
+    }
+  }
+  replyTo = null; renderCtx();
+  if (album) return sendPhotos(data, album);
+  const big = up.length > 0;
+  const warn = setTimeout(() => $("msgs").insertAdjacentHTML("beforeend", '<div id="note">Not saved yet. Check: 1) your config values, 2) the databaseURL is exactly the one shown in Realtime Database, 3) the rules are published.</div>'), big ? 600000 : 6000);
   try {
-    if (pc) { vidBusy = "Sending photo…"; renderCtx(); await putMedia(pid, dataBlob(pc), "image/jpeg"); }
-    if (v) await putMedia(data.video.id, v.blob, v.type); if (vc) await putMedia(data.voice.id, vc.blob, vc.type); if (rd) await putMedia(data.round.id, rd.blob, rd.type); if (ga) await putMedia(data.agif.id, ga.blob, "image/gif");
+    for (const [id, blob, type] of up) await putMedia(id, blob, type);
     await db.ref("messages").push(data); clearTimeout(warn);
   } catch (err) {
     clearTimeout(warn);
     // don't leave half-uploaded media behind: it only fills the database
-    [pid, data.video, data.voice, data.round, data.agif].map(x => typeof x === "string" ? x : x && x.id).filter(Boolean).forEach(id => db.ref("media/" + id).remove().catch(() => {}));
+    up.forEach(([id]) => db.ref("media/" + id).remove().catch(() => {}));
     note(err && err.code === "PERMISSION_DENIED" ? "Not sent: the database refused the write. It may be full or over its free limit; the admin can press 🧹 Clean media, or check the rules." : "Not sent (" + ((err && (err.code || err.message)) || "error") + ")");
   }
 });
@@ -2988,11 +3364,11 @@ function renderPoll(key, p) {
 }
 
 // ---------- gestures: double-tap ❤️, long-press menu, swipe left to reply ----------
-function startReply(key, m) { replyTo = { id: key, name: m.name, text: m.text || m.sticker || (m.poll ? "📊 " + m.poll.q : "") }; renderCtx(); $("txt").focus(); }
+function startReply(key, m) { const ps = msgPics(m); replyTo = { id: key, name: m.name, text: m.text || m.sticker || (m.poll ? "📊 " + m.poll.q : "") || preview(m), pic: ps[0] && ps[0].id || "" }; renderCtx(); $("txt").focus(); }
 function heart(key, b) { if (Date.now() - (TG.hAt || 0) < 500) return; TG.hAt = Date.now(); if (getSelection) getSelection().removeAllRanges(); popBig(b, "❤️"); react(key, "❤️"); }
 // gestures with pointer events (finger, pen and mouse): double-tap ❤️, long-press menu, swipe left to reply
 function wireMsg(el, b, key, m) {
-  b.addEventListener("dblclick", ev => { if (ev.target.closest("button,a,.spoiler,video,audio,.voice,.rnd,input")) return; ev.preventDefault(); heart(key, b); });
+  b.addEventListener("dblclick", ev => { if (ev.target.closest("button,a,.spoiler,video,audio,.voice,.rnd,input,.pcell")) return; ev.preventDefault(); heart(key, b); });
   let sx = 0, sy = 0, dx = 0, lp = 0, sw = false, pid = null, moved = false;
   const skip = t => t.closest("button,a,input,video,audio,.voice,.rnd,.spoiler,.popt,.vbar,.rx");
   el.addEventListener("pointerdown", ev => {
@@ -3010,7 +3386,7 @@ function wireMsg(el, b, key, m) {
   const end = ev => {
     if (ev.pointerId !== pid) return; pid = null; clearTimeout(lp);
     if (!sw) {
-      if (ev.type === "pointerup" && ev.pointerType !== "mouse" && !moved && !skip(ev.target)) { const now = Date.now(); if (now - (el._tap || 0) < 320) { el._tap = 0; heart(key, b); } else el._tap = now; }
+      if (ev.type === "pointerup" && ev.pointerType !== "mouse" && !moved && !skip(ev.target) && !ev.target.closest(".pcell")) { const now = Date.now(); if (now - (el._tap || 0) < 320) { el._tap = 0; heart(key, b); } else el._tap = now; }
       return;
     }
     sw = false; el.classList.remove("swiping"); const ok = dx < -58; el.classList.remove("swok");
@@ -3060,7 +3436,7 @@ function toast(t) { const el = $("toast"); el.textContent = t; el.hidden = false
 function ping() { try { tone(880); setTimeout(() => tone(1320), 110); } catch (e) {} }
 
 // ---------- after new messages are placed: unread divider, sound, notifications, effects ----------
-const preview = m => m.text ? String(m.text).slice(0, 90) : m.sticker ? m.sticker + " Sticker" : m.poll ? "📊 " + m.poll.q : m.image ? "📷 Photo" : m.video ? "🎬 Video" : m.voice ? "🎤 Voice message" : m.round ? "⏺ Video message" : m.gif || m.agif ? "GIF" : "Message";
+const preview = m => m.text ? String(m.text).slice(0, 90) : m.sticker ? m.sticker + " Sticker" : m.poll ? "📊 " + m.poll.q : msgPics(m).length > 1 ? "🖼 " + msgPics(m).length + " photos" : m.image ? "📷 Photo" : m.video ? "🎬 Video" : m.voice ? "🎤 Voice message" : m.round ? "⏺ Video message" : m.gif || m.agif ? "GIF" : "Message";
 function updTitle() { document.title = (TG.unread ? "(" + TG.unread + ") " : "") + TG.title; }
 function updFab() { const f = $("fab"); f.classList.toggle("hide", pinned); f.querySelector("b").textContent = TG.fabN ? (TG.fabN > 99 ? "99+" : String(TG.fabN)) : ""; }
 function tgAfterPlace(items, initial) {
@@ -3203,7 +3579,7 @@ function sheet(id, on) { const el = $(id); el.hidden = on === undefined ? !el.hi
   });
   // Escape closes the top-most layer first instead of the whole chat
   addEventListener("keydown", e => {
-    if (e.key !== "Escape") return;
+    if (e.key !== "Escape" || !$("pv").hidden) return;
     const layers = [["pollm", () => { $("pollm").hidden = true; }], ["attm", () => { $("attm").hidden = true; }], ["setp", () => { $("setp").hidden = true; }]];
     for (const [id, fn] of layers) if (!$(id).hidden) { fn(); e.stopImmediatePropagation(); return; }
     if ($("top").classList.contains("searching")) { srOpen(false); e.stopImmediatePropagation(); }
@@ -3402,7 +3778,7 @@ function svSendReply() {
 }
 
 // ---------- admin: clear chat history ----------
-const msgMedia = m => [m.video, m.voice, m.round, m.agif].filter(x => x && x.id).map(x => x.id).concat(imgId(m.image) ? [imgId(m.image)] : []);
+const msgMedia = m => allMedia(m);
 async function chunkedUpdate(ups) { const ks = Object.keys(ups); for (let i = 0; i < ks.length; i += 400) { const part = {}; ks.slice(i, i + 400).forEach(k => { part[k] = null; }); await db.ref().update(part); } }
 async function clearHistory(mode, withStories) {
   const ups = {}; let n = 0;
@@ -3489,6 +3865,305 @@ function hmOpen() { clearTimeout(window.hmT); $("setp").hidden = true; $("hmMsg"
     if (!$("sv").hidden) { $("svReply").blur(); e.stopImmediatePropagation(); return; }
     for (const id of ["hm", "sc"]) if (!$(id).hidden) { $(id).hidden = true; e.stopImmediatePropagation(); return; }
   }, true);
+})();
+</script>
+<script id="pvjs">
+// ===== v26: full-screen photo viewer =====
+// ← / → (or swipe) go through every photo in the chat, double-click / double-tap / pinch / wheel zoom,
+// drag to pan, swipe down or Esc to close, thumbnails for albums, download.
+const PV = { list: [], i: 0, s: 1, tx: 0, ty: 0, nw: 1, nh: 1, fw: 1, fh: 1, bw: 1, bh: 1, ui: true, ptr: new Map(), g: null, tok: 0, tapT: 0, lastTap: null, stripKey: null, wheelX: 0, wheelLock: 0, prevFocus: null };
+const pvOpen = () => !$("pv").hidden;
+const pvImg = () => $("pvImg");
+const pvExt = t => /webp/.test(t) ? "webp" : /png/.test(t) ? "png" : /gif/.test(t) ? "gif" : "jpg";
+function openViewerAt(cell) {
+  const list = [...document.querySelectorAll("#msgs [data-ph]")].map(c => ({ cell: c, p: c._p || {}, info: c._info || {}, idx: c._idx || 0 }));
+  const i = list.findIndex(x => x.cell === cell);
+  if (i >= 0) pvShow(list, i, cell);
+}
+// preview of photos that are still in the tray
+function openLocal(items, i) {
+  if (!items.length) return;
+  pvShow(items.map((p, j) => ({ cell: null, p: { src: p.url, w: p.w, h: p.h, type: p.blob && p.blob.type }, info: { local: true, key: "tray", n: items.length }, idx: j })), Math.max(0, i), null);
+}
+function pvShow(list, i, from) {
+  const v = $("pv"), was = pvOpen();
+  PV.list = list; PV.stripKey = null;
+  if (!was) {
+    PV.prevFocus = document.activeElement;
+    v.style.setProperty("--ac", (getComputedStyle($("chat")).getPropertyValue("--c1") || "").trim() || "#7cf0ff");
+    v.hidden = false; v.classList.remove("out", "noui"); v.classList.add("in"); setTimeout(() => v.classList.remove("in"), 420);
+    PV.ui = true;
+  }
+  v.focus({ preventScroll: true });
+  pvGo(i, 0, was ? null : from);
+  if (!was) pvHint();
+}
+function pvHint() {
+  if (localStorage.getItem("pvHint2")) return;
+  localStorage.setItem("pvHint2", "1");
+  const h = $("pvHint"), touch = matchMedia("(hover: none)").matches;
+  h.textContent = touch ? "Swipe to browse · pinch to zoom · swipe down to close" : "← → to browse · double-click or scroll to zoom · Esc to close";
+  h.classList.add("on"); setTimeout(() => h.classList.remove("on"), 3200);
+}
+function pvVars() {
+  const v = $("pv"), pt = PV.ui ? v.querySelector(".pv-top").offsetHeight : 0, pb = PV.ui ? Math.max(18, v.querySelector(".pv-bot").offsetHeight - 12) : 0;
+  v.style.setProperty("--pt", pt + "px"); v.style.setProperty("--pb", pb + "px");
+  PV.bw = v.clientWidth; PV.bh = Math.max(60, v.clientHeight - pt - pb);
+}
+// the photo always fits between the top bar and the bottom bar; small photos are enlarged at most 2x
+function pvFit() {
+  pvVars();
+  const k = Math.min(PV.bw / PV.nw, PV.bh / PV.nh, 2);
+  PV.fw = Math.max(1, PV.nw * k); PV.fh = Math.max(1, PV.nh * k);
+  const img = pvImg(); img.style.width = PV.fw + "px"; img.style.height = PV.fh + "px";
+  pvApply();
+}
+function pvClamp() {
+  const mx = Math.max(0, (PV.fw * PV.s - PV.bw) / 2), my = Math.max(0, (PV.fh * PV.s - PV.bh) / 2);
+  PV.tx = Math.max(-mx, Math.min(mx, PV.tx)); PV.ty = Math.max(-my, Math.min(my, PV.ty));
+}
+function pvApply(free) {
+  if (!free) pvClamp();
+  pvImg().style.transform = "translate(-50%,-50%) translate(" + PV.tx.toFixed(1) + "px," + PV.ty.toFixed(1) + "px) scale(" + PV.s.toFixed(4) + ")";
+  $("pv").classList.toggle("zoom", PV.s > 1.02);
+}
+function pvAnim() { const v = $("pv"); v.classList.add("anim"); clearTimeout(PV.at); PV.at = setTimeout(() => v.classList.remove("anim"), 320); }
+const pvPt = (x, y) => { const r = $("pvStage").getBoundingClientRect(); return [x - (r.left + r.width / 2), y - (r.top + r.height / 2)]; };
+// zoom to scale ns keeping the point (cx, cy) (relative to the centre of the stage) in place
+function pvZoomAt(ns, cx, cy, anim) {
+  ns = Math.max(1, Math.min(6, ns));
+  PV.tx = cx - (cx - PV.tx) * ns / PV.s; PV.ty = cy - (cy - PV.ty) * ns / PV.s; PV.s = ns;
+  if (ns === 1) { PV.tx = 0; PV.ty = 0; }
+  if (anim) pvAnim(); pvApply();
+}
+const pvReset = anim => { PV.s = 1; PV.tx = 0; PV.ty = 0; if (anim) pvAnim(); pvApply(); };
+function pvFmtTime(ts) {
+  if (!ts) return "";
+  const d = new Date(ts), today = new Date().toDateString() === d.toDateString();
+  return (today ? "Today" : d.toLocaleDateString([], { day: "numeric", month: "short", year: d.getFullYear() === new Date().getFullYear() ? undefined : "numeric" })) + ", " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+function pvGo(i, dir, from) {
+  const L = PV.list; if (!L.length) return;
+  i = Math.max(0, Math.min(L.length - 1, i)); PV.i = i;
+  const it = L[i], info = it.info || {}, tok = ++PV.tok, img = pvImg();
+  PV.s = 1; PV.tx = 0; PV.ty = 0; $("pv").classList.remove("zoom");
+  // header: who sent it and when
+  if (info.local) { $("pvName").textContent = "Preview"; $("pvTime").textContent = "Not sent yet" + (info.n > 1 ? " · " + (it.idx + 1) + " of " + info.n : ""); $("pvAv").style.backgroundImage = ""; $("pvAv").style.backgroundColor = "rgba(255,255,255,.15)"; $("pvAv").textContent = "👁"; }
+  else { $("pvName").textContent = info.name || "Photo"; $("pvTime").textContent = pvFmtTime(info.ts) + (info.n > 1 ? " · " + (it.idx + 1) + " of " + info.n : ""); paintAv($("pvAv"), String(info.name || "?")); }
+  $("pvWho").disabled = !!info.local; $("pvWho").title = info.local ? "" : "Show in chat";
+  $("pvCount").textContent = L.length > 1 ? (i + 1) + " / " + L.length : "";
+  $("pvCap").textContent = info.text || "";
+  $("pvPrev").hidden = i === 0; $("pvNext").hidden = i === L.length - 1;
+  pvStrip(it);
+  // the photo itself
+  $("pvErr").hidden = true; $("pvDl").hidden = true;
+  const quick = it.p.src || (it.p.id && imgUrl[it.p.id]) || "";
+  const spinT = setTimeout(() => { if (tok === PV.tok) $("pvSpin").hidden = false; }, 140);
+  const done = u => {
+    if (tok !== PV.tok) return;
+    clearTimeout(spinT); $("pvSpin").hidden = true;
+    PV.nw = img.naturalWidth || it.p.w || 1; PV.nh = img.naturalHeight || it.p.h || 1;
+    img.style.visibility = ""; pvFit();
+    $("pvBg").style.backgroundImage = 'url("' + u + '")';
+    const t = it.p.type || (it.p.id && imgType[it.p.id]) || (/^data:([^;,]+)/.exec(u) || [])[1] || "image/jpeg";
+    const d = new Date(info.ts || Date.now()), pad = n => String(n).padStart(2, "0");
+    $("pvDl").href = u; $("pvDl").download = "Quanta-" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes()) + (info.n > 1 ? "-" + (it.idx + 1) : "") + "." + pvExt(t);
+    $("pvDl").hidden = false;
+    img.getAnimations().forEach(a => a.cancel());
+    const r = from && from.isConnected ? from.getBoundingClientRect() : null, st = $("pvStage").getBoundingClientRect();
+    if (r && r.width && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // grow out of the photo that was tapped
+      const k = Math.min(r.width / PV.fw, r.height / PV.fh), dx = r.left + r.width / 2 - (st.left + st.width / 2), dy = r.top + r.height / 2 - (st.top + st.height / 2);
+      img.animate([{ translate: dx + "px " + dy + "px", scale: String(k), opacity: .4 }, { translate: "0 0", scale: "1", opacity: 1 }], { duration: 300, easing: "cubic-bezier(.2,.8,.2,1)" });
+    } else if (dir) img.animate([{ translate: dir * 80 + "px 0", opacity: 0 }, { translate: "0 0", opacity: 1 }], { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)" });
+    else img.animate([{ opacity: 0, scale: ".96" }, { opacity: 1, scale: "1" }], { duration: 200, easing: "ease-out" });
+  };
+  const fail = () => { if (tok !== PV.tok) return; clearTimeout(spinT); $("pvSpin").hidden = true; img.style.visibility = "hidden"; $("pvErr").hidden = false; };
+  const load = u => {
+    if (tok !== PV.tok) return;
+    img.onload = () => done(u); img.onerror = fail;
+    if (img.getAttribute("src") === u && img.complete && img.naturalWidth) done(u);
+    else { img.style.visibility = "hidden"; img.src = u; }
+  };
+  if (quick) load(quick);
+  else if (it.p.id) { img.style.visibility = "hidden"; loadImgUrl(it.p.id).then(load, fail); }
+  else fail();
+  // get the neighbours ready so ← / → feel instant
+  [i + 1, i - 1].forEach(j => { const n = L[j]; if (n && n.p.id && !imgUrl[n.p.id]) loadImgUrl(n.p.id).catch(() => {}); });
+}
+// thumbnails of the album the current photo belongs to
+function pvStrip(it) {
+  const strip = $("pvStrip"), key = it.info && it.info.n > 1 ? it.info.key : null;
+  if (key !== PV.stripKey) {
+    PV.stripKey = key; strip.innerHTML = "";
+    if (key) PV.list.forEach((x, j) => {
+      if (!x.info || x.info.key !== key) return;
+      const b = document.createElement("button"); b.type = "button"; b.className = "pv-th"; b.dataset.j = j; b.setAttribute("aria-label", "Photo " + (x.idx + 1));
+      const im = document.createElement("img"); im.alt = ""; im.draggable = false; b.append(im);
+      const u = x.p.src || (x.p.id && imgUrl[x.p.id]);
+      if (u) im.src = u; else if (x.p.id) loadImgUrl(x.p.id).then(v => { im.src = v; }, () => {});
+      b.onclick = () => { if (j !== PV.i) pvGo(j, j > PV.i ? 1 : -1); };
+      strip.append(b);
+    });
+    pvVars();
+  }
+  strip.querySelectorAll(".pv-th").forEach(b => {
+    const on = +b.dataset.j === PV.i; b.classList.toggle("on", on);
+    if (on) { const l = b.offsetLeft - strip.clientWidth / 2 + b.offsetWidth / 2; strip.scrollTo({ left: l, behavior: "smooth" }); }
+  });
+}
+function pvStep(d) {
+  const j = PV.i + d;
+  if (j < 0 || j >= PV.list.length) {
+    // nothing more that way: a small bump
+    pvImg().animate([{ translate: "0 0" }, { translate: -d * 22 + "px 0" }, { translate: "0 0" }], { duration: 260, easing: "ease-out" });
+    return false;
+  }
+  pvGo(j, d); return true;
+}
+function pvClose() {
+  if (!pvOpen()) return;
+  const v = $("pv"), img = pvImg(); clearTimeout(PV.tapT); PV.tok++; PV.ptr.clear(); PV.g = null;
+  v.classList.add("out");
+  setTimeout(() => {
+    v.hidden = true; v.classList.remove("out", "noui", "zoom", "grab", "anim");
+    v.style.background = ""; $("pvBg").style.opacity = ""; img.style.opacity = ""; img.getAnimations().forEach(a => a.cancel());
+    img.removeAttribute("src"); $("pvBg").style.backgroundImage = ""; $("pvStrip").innerHTML = ""; PV.list = [];
+    const f = PV.prevFocus; PV.prevFocus = null;
+    if (f && f.isConnected && f.focus && !/^(INPUT|TEXTAREA)$/.test(f.tagName)) try { f.focus({ preventScroll: true }); } catch (e) {}
+  }, 190);
+}
+function pvToggleUi() { PV.ui = !PV.ui; $("pv").classList.toggle("noui", !PV.ui); pvAnim(); pvFit(); }
+function pvTap(e) {
+  const now = performance.now(), last = PV.lastTap;
+  if (last && now - last.t < 320 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 30) {
+    // double-tap / double-click: zoom in where you tapped, or back out
+    PV.lastTap = null; clearTimeout(PV.tapT);
+    const [cx, cy] = pvPt(e.clientX, e.clientY);
+    if (PV.s > 1.02) pvReset(true); else pvZoomAt(2.6, cx, cy, true);
+    return;
+  }
+  PV.lastTap = { t: now, x: e.clientX, y: e.clientY };
+  const onImg = e.target === pvImg(), mouse = e.pointerType === "mouse";
+  clearTimeout(PV.tapT);
+  PV.tapT = setTimeout(() => { PV.lastTap = null; if (mouse) { if (!onImg && PV.s <= 1.02) pvClose(); } else pvToggleUi(); }, 300);
+}
+function pvFade(f) { $("pv").style.background = "rgba(3,4,12," + (1 - f * .9).toFixed(3) + ")"; $("pvBg").style.opacity = String(.85 * (1 - f)); pvImg().style.opacity = String(1 - f * .45); }
+(function pvInit() {
+  const v = $("pv");
+  const ignore = t => t.closest("button,a,#pvCap,#pvStrip,#pvErr");
+  v.addEventListener("pointerdown", e => {
+    if (ignore(e.target) || e.button > 0) return;
+    e.preventDefault();
+    try { v.setPointerCapture(e.pointerId); } catch (x) {}
+    PV.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (PV.ptr.size === 1) PV.g = { kind: "one", x0: e.clientX, y0: e.clientY, t0: performance.now(), tx0: PV.tx, ty0: PV.ty, moved: false, mode: null };
+    else if (PV.ptr.size === 2) {
+      clearTimeout(PV.tapT); PV.lastTap = null;
+      const [a, b] = [...PV.ptr.values()];
+      PV.g = { kind: "pinch", d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, s0: PV.s, m0: pvPt((a.x + b.x) / 2, (a.y + b.y) / 2), tx0: PV.tx, ty0: PV.ty };
+      pvFade(0); PV.tx = PV.g.tx0; PV.ty = PV.g.ty0;
+    }
+  });
+  v.addEventListener("pointermove", e => {
+    if (!PV.ptr.has(e.pointerId)) return;
+    PV.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const g = PV.g; if (!g) return;
+    if (g.kind === "pinch") {
+      if (PV.ptr.size < 2) return;
+      const [a, b] = [...PV.ptr.values()], d = Math.hypot(a.x - b.x, a.y - b.y) || 1, m = pvPt((a.x + b.x) / 2, (a.y + b.y) / 2);
+      const ns = Math.max(1, Math.min(6, g.s0 * d / g.d0));
+      PV.tx = m[0] - (g.m0[0] - g.tx0) * ns / g.s0; PV.ty = m[1] - (g.m0[1] - g.ty0) * ns / g.s0; PV.s = ns; pvApply();
+      return;
+    }
+    const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
+    if (!g.moved && Math.hypot(dx, dy) > 8) { g.moved = true; g.mode = PV.s > 1.02 ? "pan" : Math.abs(dx) > Math.abs(dy) ? "swipe" : "drop"; v.classList.add("grab"); }
+    if (!g.moved) return;
+    if (g.mode === "pan") { PV.tx = g.tx0 + dx; PV.ty = g.ty0 + dy; pvApply(); }
+    else if (g.mode === "swipe") { const edge = (dx > 0 && PV.i === 0) || (dx < 0 && PV.i === PV.list.length - 1); PV.tx = edge ? dx * .3 : dx; PV.ty = 0; pvApply(true); }
+    else if (g.mode === "drop") { PV.ty = dy; PV.tx = dx * .25; pvApply(true); pvFade(Math.min(1, Math.abs(dy) / 320)); }
+  });
+  const up = e => {
+    if (!PV.ptr.has(e.pointerId)) return;
+    PV.ptr.delete(e.pointerId);
+    const g = PV.g;
+    if (g && g.kind === "pinch") {
+      if (PV.ptr.size === 1) { const [p] = [...PV.ptr.values()]; PV.g = { kind: "one", x0: p.x, y0: p.y, t0: 0, tx0: PV.tx, ty0: PV.ty, moved: true, mode: PV.s > 1.02 ? "pan" : "none" }; }
+      else PV.g = null;
+      if (PV.s < 1.05) pvReset(true);
+      return;
+    }
+    if (PV.ptr.size) return;
+    PV.g = null; v.classList.remove("grab");
+    if (!g || g.kind !== "one") return;
+    const dx = e.clientX - g.x0, dy = e.clientY - g.y0, dt = Math.max(1, performance.now() - g.t0);
+    if (e.type === "pointercancel") { pvFade(0); pvReset(true); return; }
+    if (!g.moved) return pvTap(e);
+    if (g.mode === "swipe") {
+      if ((Math.abs(dx) > 80 || (Math.abs(dx) / dt > .45 && Math.abs(dx) > 30)) && pvStep(dx < 0 ? 1 : -1)) return;
+      PV.tx = 0; pvAnim(); pvApply();
+    } else if (g.mode === "drop") {
+      if (Math.abs(dy) > 120 || (Math.abs(dy) / dt > .6 && Math.abs(dy) > 50)) return pvClose();
+      pvAnim(); pvFade(0); PV.tx = 0; PV.ty = 0; pvApply();
+    }
+  };
+  v.addEventListener("pointerup", up); v.addEventListener("pointercancel", up);
+  // wheel / trackpad: zoom; a sideways trackpad swipe goes to the next or previous photo
+  v.addEventListener("wheel", e => {
+    if (e.target.closest("#pvCap,#pvStrip")) return;
+    e.preventDefault();
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.5 && PV.s <= 1.02 && !e.ctrlKey) {
+      if (performance.now() < PV.wheelLock) return;
+      PV.wheelX += e.deltaX;
+      if (Math.abs(PV.wheelX) > 70) { pvStep(PV.wheelX > 0 ? 1 : -1); PV.wheelX = 0; PV.wheelLock = performance.now() + 450; }
+      return;
+    }
+    PV.wheelX = 0;
+    const [cx, cy] = pvPt(e.clientX, e.clientY), dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    pvZoomAt(PV.s * Math.exp(-dy * (e.ctrlKey ? .01 : .0022)), cx, cy);
+  }, { passive: false });
+  // keys: ← → change the photo, Esc closes, + − 0 zoom; nothing behind the viewer reacts while it is open
+  addEventListener("keydown", e => {
+    if (!pvOpen()) return;
+    const k = e.key; let used = true;
+    if (k === "Escape") pvClose();
+    else if (k === "ArrowRight" || k === "PageDown" || (k === " " && !e.shiftKey)) pvStep(1);
+    else if (k === "ArrowLeft" || k === "PageUp" || (k === " " && e.shiftKey)) pvStep(-1);
+    else if (k === "Home") { if (PV.i) pvGo(0, -1); }
+    else if (k === "End") { if (PV.i < PV.list.length - 1) pvGo(PV.list.length - 1, 1); }
+    else if (k === "+" || k === "=") pvZoomAt(PV.s * 1.5, 0, 0, true);
+    else if (k === "-" || k === "_") pvZoomAt(PV.s / 1.5, 0, 0, true);
+    else if (k === "0") pvReset(true);
+    else if ((k === "ArrowUp" || k === "ArrowDown") && PV.s > 1.02) { PV.ty += k === "ArrowUp" ? 80 : -80; pvAnim(); pvApply(); }
+    else used = false;
+    if (k === "Tab" || ((k === "Enter") && e.target.closest && e.target.closest("#pv button,#pv a"))) return;   // keyboard users can still reach the buttons
+    if (used || k.length === 1 || /^Arrow/.test(k)) e.preventDefault();
+    e.stopImmediatePropagation();
+  }, true);
+  $("pvX").onclick = pvClose;
+  $("pvPrev").onclick = () => pvStep(-1);
+  $("pvNext").onclick = () => pvStep(1);
+  $("pvZoom").onclick = () => { if (PV.s > 1.02) pvReset(true); else pvZoomAt(2.6, 0, 0, true); };
+  $("pvRetry").onclick = () => pvGo(PV.i, 0);
+  $("pvWho").onclick = () => { const it = PV.list[PV.i], key = it && it.info && it.info.key; if (!key || it.info.local) return; pvClose(); setTimeout(() => jumpTo(key, 10), 200); };
+  addEventListener("resize", () => { if (pvOpen()) pvFit(); });
+  // the viewer and the chat: drag & drop photos onto the chat, or paste them (Ctrl+V)
+  const chat = $("chat"); let depth = 0;
+  const hasFiles = e => !!e.dataTransfer && [...(e.dataTransfer.types || [])].includes("Files");
+  chat.addEventListener("dragenter", e => { if (!chatOpen || !hasFiles(e)) return; e.preventDefault(); depth++; chat.classList.add("dropping"); });
+  chat.addEventListener("dragover", e => { if (!chatOpen || !hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = "copy"; });
+  chat.addEventListener("dragleave", e => { if (!hasFiles(e)) return; depth = Math.max(0, depth - 1); if (!depth) chat.classList.remove("dropping"); });
+  chat.addEventListener("drop", e => { if (!hasFiles(e)) return; e.preventDefault(); depth = 0; chat.classList.remove("dropping"); if (chatOpen) addFiles(e.dataTransfer.files); });
+  // a file dropped just outside the drop area must not make the browser leave the site
+  addEventListener("dragover", e => { if (chatOpen && hasFiles(e)) e.preventDefault(); });
+  addEventListener("drop", e => { if (chatOpen && hasFiles(e)) { e.preventDefault(); depth = 0; chat.classList.remove("dropping"); } });
+  document.addEventListener("paste", e => {
+    if (!chatOpen || pvOpen()) return;
+    const t = e.target; if (t && t !== $("txt") && t.closest && t.closest("input,textarea,[contenteditable=true]")) return;
+    const fs = [...((e.clipboardData && e.clipboardData.files) || [])].filter(isImgFile);
+    if (!fs.length) return;
+    e.preventDefault(); addFiles(fs);
+  });
 })();
 </script>
 <script id="aijs">
