@@ -1390,11 +1390,11 @@ html.kb #ai{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}
 .ipwarn b{flex:1;min-width:0;font-weight:500}
 .ipwb{flex:none;padding:6px 10px;border-radius:999px;border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.16);color:#fde68a;font-family:inherit;font-weight:700;font-size:.64rem;line-height:1;cursor:pointer;width:auto;height:auto}
 .ipwb:hover{background:rgba(251,191,36,.28)}
-.pr.hasip{flex-wrap:wrap;row-gap:4px}
+.pr.hasip{flex-wrap:wrap;row-gap:0}
 /* the wrap is only for the IP card: name + status must always stay on the first line (name shortens with an ellipsis) */
 .pr.hasip>span:not(.callb){flex:1 1 0;min-width:0}
 .pr.hasip>small{flex:none}
-.ipc{flex:1 0 calc(100% - 48px);max-width:calc(100% - 48px);margin-left:48px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:4px 5px 4px 7px;border-radius:10px;cursor:pointer;outline:none;
+.ipc{max-width:calc(100% - 46px);margin:6px 0 0 46px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:4px 5px 4px 7px;border-radius:10px;cursor:pointer;outline:none;
   background:rgba(124,240,255,.07);background:color-mix(in srgb,var(--c1,#7cf0ff) 8%,transparent);border:1px solid rgba(124,240,255,.16);border-color:color-mix(in srgb,var(--c1,#7cf0ff) 20%,transparent);transition:border-color .2s,background .2s}
 .ipc:hover,.ipc:focus-visible{border-color:rgba(124,240,255,.45);border-color:color-mix(in srgb,var(--c1,#7cf0ff) 50%,transparent);background:rgba(124,240,255,.12);background:color-mix(in srgb,var(--c1,#7cf0ff) 14%,transparent)}
 .ipf{flex:none;position:relative;width:22px;height:16px;display:grid;place-items:center;font:700 .56rem/1 var(--disp,system-ui,sans-serif);letter-spacing:.03em;color:#cfe9ff}
@@ -1416,6 +1416,55 @@ html.kb #ai{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}
 @media(max-width:899px){#pl.ipon{box-sizing:border-box;width:min(340px,calc(100vw - 44px))}}
 @media (pointer:coarse){.ipc{min-height:44px;padding-top:5px;padding-bottom:5px}.ipcp{width:30px;height:30px;border-radius:9px}.ipwb{padding:9px 13px}}
 @media (prefers-reduced-motion:reduce){.ipc,.ipcp{transition:none}}
+</style>
+<style id="glasscards">
+/* ===== members as glass cards + click-to-toggle IP (admin) ===== */
+.pr{position:relative;isolation:isolate;margin:0 0 9px;padding:10px 11px;gap:10px;border-radius:18px;
+  background:linear-gradient(135deg,rgba(255,255,255,.17),rgba(255,255,255,.055) 48%,rgba(255,255,255,.09));
+  border:1px solid rgba(255,255,255,.17);
+  -webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);
+  box-shadow:0 12px 28px -14px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.06);
+  transition:background .25s,border-color .25s,box-shadow .25s,transform .25s}
+.pr::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(118deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.04) 34%,rgba(255,255,255,0) 55%)}
+.pr:hover{background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.08) 48%,rgba(255,255,255,.12));border-color:rgba(255,255,255,.28);transform:translateY(-1px)}
+.pr.on{border-color:rgba(74,222,128,.34);
+  background:linear-gradient(135deg,rgba(74,222,128,.17),rgba(255,255,255,.05) 50%,rgba(255,255,255,.08))}
+.pr.on:hover{border-color:rgba(74,222,128,.5)}
+.pr i{left:37px;top:33px}
+.pr:last-child{margin-bottom:0}
+/* avatar | name over status | call buttons | arrow: the name keeps its full width, the status sits under it */
+.pr{display:grid;grid-template-columns:46px minmax(0,1fr) auto auto;column-gap:0;row-gap:0;align-items:center}
+.pr>.pa{grid-column:1;grid-row:1/span 2;justify-self:start}
+.pr>span:not(.callb){grid-column:2;grid-row:1;align-self:end;line-height:1.3}
+.pr>small{grid-column:2;grid-row:2;align-self:start;margin:0;padding:0;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr>.callb{grid-column:3;grid-row:1/span 2;margin-left:8px}
+.pr>.pchev{grid-column:4;grid-row:1/span 2;margin-left:8px}
+.pr>.ipw{grid-column:1/-1;grid-row:3}
+/* admin: the whole card is the button; the arrow is its keyboard-reachable twin */
+.pr.hasip{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.pr.hasip.open{border-color:rgba(124,240,255,.5);border-color:color-mix(in srgb,var(--c1,#7cf0ff) 52%,transparent);
+  background:linear-gradient(135deg,rgba(124,240,255,.2),rgba(255,255,255,.06) 50%,rgba(167,139,250,.14));
+  background:linear-gradient(135deg,color-mix(in srgb,var(--c1,#7cf0ff) 20%,transparent),rgba(255,255,255,.06) 50%,color-mix(in srgb,var(--c2,#a78bfa) 15%,transparent));
+  box-shadow:0 14px 32px -14px rgba(0,0,0,.7),0 0 0 1px rgba(124,240,255,.1),inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(255,255,255,.06)}
+.pchev{flex:none;width:26px;height:26px;margin:0;padding:0;border:0;border-radius:9px;display:grid;place-items:center;cursor:pointer;
+  color:var(--sub,#97a1d3);background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);transition:background .2s,color .2s}
+.pchev svg{transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.pr:hover .pchev{color:var(--c1,#7cf0ff);background:rgba(255,255,255,.15)}
+.pr.open .pchev{color:var(--c1,#7cf0ff)}
+.pr.open .pchev svg{transform:rotate(180deg)}
+.pchev:focus-visible{outline:2px solid var(--c1,#7cf0ff);outline-offset:2px}
+/* the IP card: collapsed (not rendered visually, not focusable) until the member is pressed */
+.ipw{flex:0 0 100%;display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;
+  transition:grid-template-rows .32s cubic-bezier(.2,.8,.2,1),opacity .24s ease,visibility 0s linear .32s}
+.pr.open .ipw{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .32s cubic-bezier(.2,.8,.2,1),opacity .28s ease .04s,visibility 0s}
+.ipwi{min-height:0;overflow:hidden}
+.ipc{-webkit-user-select:text;user-select:text;background:rgba(6,10,30,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.pr{background:rgba(30,38,84,.82)}}
+/* a reply to a deleted message */
+.quote.qdel{font-style:italic;opacity:.7;cursor:default;pointer-events:none}
+@media (pointer:coarse){.pchev{width:34px;height:34px;border-radius:11px}}
+@media (prefers-reduced-motion:reduce){.pr,.pchev,.pchev svg,.ipw,.pr.open .ipw{transition:none}.pr:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -2281,7 +2330,7 @@ function renderPresence() {
   const rows = presenceRows;
   onlineNames = new Set(rows.filter(r => r.online).map(r => r.name));
   $("pb").textContent = "" + rows.filter(r => r.online).length + " online";
-  const pl = $("pl"), ipTop = pl.scrollTop; pl.innerHTML = ""; const ipOn = isAdmin(), ipCnt = ipOn ? ipCounts(rows) : null; pl.classList.toggle("ipon", ipOn); if (ipOn) { pl.append(ipBar(ipCnt)); const ipW = ipNote(); if (ipW) pl.append(ipW); }
+  const pl = $("pl"), ipTop = pl.scrollTop, ae = document.activeElement, ipFocus = ae && ae.classList && ae.classList.contains("pchev") ? ae.dataset.id : ""; pl.innerHTML = ""; const ipOn = isAdmin(), ipCnt = ipOn ? ipCounts(rows) : null; if (!ipOn) ipOpen.clear(); pl.classList.toggle("ipon", ipOn); if (ipOn) { pl.append(ipBar(ipCnt)); const ipW = ipNote(); if (ipW) pl.append(ipW); }
   rows.forEach(r => {
     const d = document.createElement("div"), i = document.createElement("i"), n = document.createElement("span"), t = document.createElement("small");
     d.className = "pr" + (r.online ? " on" : ""); n.textContent = r.name + (r.id === presenceUid ? (isGhost() ? " (you · 👻)" : " (you)") : ""); t.textContent = r.online ? "online" : "last seen " + ago(r.lastSeen);
@@ -2291,10 +2340,11 @@ function renderPresence() {
       [["📞", false, "Voice call"], ["🎥", true, "Video call"]].forEach(([ic, vv, tt]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = ic; b.title = tt + " with " + r.name; b.onclick = ev => { ev.stopPropagation(); startCall(r.id, r.name, vv); }; cb.append(b); });
       d.append(cb);
     }
-    if (ipOn) { d.classList.add("hasip"); d.title = r.name; d.append(ipChip(ipMap[r.id], ipCnt)); }
+    if (ipOn) ipAttach(d, r, ipCnt);
     pl.append(d);
   });
   pl.scrollTop = ipTop;
+  if (ipFocus) { const fb = [...pl.querySelectorAll(".pchev")].find(b => b.dataset.id === ipFocus); if (fb) fb.focus({ preventScroll: true }); }
   document.querySelectorAll(".av").forEach(a => a.classList.toggle("on", onlineNames.has(a.dataset.n)));
 }
 const dayOf = ts => new Date(ts).toDateString();
@@ -2830,6 +2880,7 @@ function initDb() {
 // Every visitor publishes its public IP (and rough location) to ips/<uid>. Only the admin ever subscribes to "ips" and
 // draws a card under each member in the left bar; for everyone else this code never reads or shows anything.
 const IPOK = /^[0-9a-fA-F:.]{3,45}$/;
+const ipOpen = new Set();   // ids of members whose IP card is currently opened by the admin
 let ipMap = {}, ipCb = null, ipErr = { l: false, w: "", r: "" }, ipLast = "", ipDead = false, ipPruned = false;
 const ipIsAdmin = () => localStorage.getItem("chatAdmin") === "1";
 const ipMk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -2838,7 +2889,8 @@ const IP_ICO = {
   shield: '<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9.2 12.2l2.1 2.1 3.6-4.2"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>',
   copy: '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 017.5 4H15"/>',
-  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  chev: '<path d="M6 9.5l6 6 6-6"/>'
 };
 async function ipLookup() {
   try { const c = JSON.parse(sessionStorage.getItem("quantaIp") || "null"); if (c && IPOK.test(String(c.ip)) && Date.now() - c.t < 3e5) return c; } catch (e) {}
@@ -2909,6 +2961,22 @@ function ipNote() {
   if (denied) { const b = ipMk("button", "ipwb", "Copy rule"); b.type = "button"; b.onclick = () => ipClip(IP_RULE, () => { b.textContent = "Copied \u2713"; toast("Rule copied. Paste it into Firebase \u203a Realtime Database \u203a Rules"); setTimeout(() => { b.textContent = "Copy rule"; }, 1800); }); d.append(b); }
   return d;
 }
+// admin only: the IP card of a member stays collapsed until the admin presses that member; press again to close it
+function ipAttach(d, r, cnt) {
+  const w = ipMk("div", "ipw"), inn = ipMk("div", "ipwi"), tg = ipMk("button", "pchev");
+  const sync = on => {
+    d.classList.toggle("open", on);
+    d.title = r.name + " \u00b7 click to " + (on ? "hide" : "show") + " IP";
+    tg.setAttribute("aria-expanded", on ? "true" : "false");
+    tg.setAttribute("aria-label", (on ? "Hide" : "Show") + " IP address of " + r.name);
+    w.setAttribute("aria-hidden", on ? "false" : "true");
+  };
+  inn.append(ipChip(ipMap[r.id], cnt)); w.append(inn);
+  tg.type = "button"; tg.dataset.id = r.id; tg.innerHTML = ipSvg(IP_ICO.chev, 14);
+  d.classList.add("hasip"); d.append(tg, w);
+  sync(ipOpen.has(r.id));                                     // a redraw (every 15 s) keeps the cards open or closed as they were
+  d.onclick = () => { const on = !d.classList.contains("open"); if (on) ipOpen.add(r.id); else ipOpen.delete(r.id); sync(on); };
+}
 function ipChip(v, cnt) {
   const ok = !!(v && IPOK.test(String(v.ip))), d = ipMk("div", "ipc" + (ok ? "" : " none")), fl = ipMk("div", "ipf"), tx = ipMk("div", "ipt");
   const cc = ok && /^[A-Za-z]{2}$/.test(String(v.cc || "")) ? String(v.cc).toUpperCase() : "";
@@ -2924,8 +2992,8 @@ function ipChip(v, cnt) {
   d.setAttribute("role", "button"); d.tabIndex = 0;
   if (cnt && cnt[v.ip] > 1) { const sh = ipMk("em", "ipsh", String(cnt[v.ip])); sh.title = "Same IP as " + (cnt[v.ip] - 1) + " other member" + (cnt[v.ip] > 2 ? "s" : ""); fl.append(sh); }
   const btn = ipMk("u", "ipcp"); btn.innerHTML = ipSvg(IP_ICO.copy, 13); d.append(btn);
-  d.onclick = () => ipCopy(v.ip, d, btn);
-  d.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); d.click(); } };
+  d.onclick = e => { e.stopPropagation(); ipCopy(v.ip, d, btn); };
+  d.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); d.click(); } };
   return d;
 }
 const refreshBtn = () => { $("rf").hidden = $("cl").hidden = $("adm").hidden = localStorage.getItem("chatAdmin") !== "1"; if (window.applyGhost) applyGhost(); if (db) ipAdminSync(); };
@@ -2973,6 +3041,35 @@ function lazyImg(b, id, w, h, gif) {
   };
   b.append(ph); lazyIO.observe(ph);
 }
+// ---------- reply quotes follow the original message ----------
+// qInfo[id] is the latest known state of a message that something replied to; a live listener keeps it current
+// (edit -> new text, delete -> gone), also when the original is older than the loaded page.
+const qInfo = {}, qWatch = {}; let qCount = 0;
+const qText = m => { let t = m.text || m.sticker || (m.poll ? "\ud83d\udcca " + m.poll.q : ""); if (!t) { try { t = preview(m); } catch (e) { t = "Message"; } } return String(t).slice(0, 80); };
+function qPaint(q, info) {
+  const gone = !!(info && info.gone), pic = !gone && info && MID.test(String(info.pic || "")) ? String(info.pic) : "";
+  const old = q.querySelector(".qth"); if (old) lazyIO.unobserve(old);
+  q.classList.toggle("qdel", gone); q.classList.toggle("qp", !!pic); q.textContent = "";
+  const txt = gone ? "Deleted message" : String(info && info.name || "") + ": " + (info && info.text || "attachment");
+  if (pic) {
+    // reply to a photo: small preview of it next to the quote
+    const th = document.createElement("img"); th.className = "qth"; th.alt = ""; th.draggable = false;
+    if (imgUrl[pic]) th.src = imgUrl[pic]; else { th._load = () => loadImgUrl(pic).then(u => { th.src = u; }, () => th.remove()); lazyIO.observe(th); }
+    const qt = document.createElement("span"); qt.className = "qtx"; qt.textContent = txt; q.append(th, qt);
+  } else q.textContent = txt;
+}
+function qTrack(id) {
+  if (!db || qWatch[id] || qCount >= 300) return;
+  qWatch[id] = 1; qCount++;
+  try {
+    db.ref("messages/" + id).on("value", sn => {
+      const v = sn.val();
+      if (!v || typeof v !== "object") qInfo[id] = { gone: true };
+      else { const ps = msgPics(v); qInfo[id] = { gone: false, name: String(v.name || ""), text: qText(v), pic: ps[0] && ps[0].id || "" }; }
+      $("msgs").querySelectorAll(".quote[data-rid]").forEach(q => { if (q.dataset.rid === id) qPaint(q, qInfo[id]); });
+    }, () => {});                                              // no permission to read it: the quote keeps the copy saved with the reply
+  } catch (e) {}
+}
 function buildMsg(snap) {
   const box = $("msgs"), m = snap.val(), me = getName(), mineMsg = isMine(m);
   const el = document.createElement("div");
@@ -2985,15 +3082,12 @@ function buildMsg(snap) {
   s.textContent = m.name; if (mineMsg) s.style.display = "none";
   b.append(s);
   if (m.reply) {
-    const q = document.createElement("div"); q.className = "quote";
-    const rtx = String(m.reply.name || "") + ": " + (m.reply.text || "attachment"), rp = MID.test(String(m.reply.pic || "")) ? String(m.reply.pic) : "";
-    if (rp) {
-      // reply to a photo: small preview of it next to the quote
-      q.classList.add("qp"); const th = document.createElement("img"); th.className = "qth"; th.alt = ""; th.draggable = false;
-      if (imgUrl[rp]) th.src = imgUrl[rp]; else { th._load = () => loadImgUrl(rp).then(u => { th.src = u; }, () => th.remove()); lazyIO.observe(th); }
-      const qt = document.createElement("span"); qt.className = "qtx"; qt.textContent = rtx; q.append(th, qt);
-    } else q.textContent = rtx;
-    q.onclick = () => jumpTo(m.reply.id, 10);
+    // the quote shows the original as it is now: edits change it, a deleted original reads "Deleted message"
+    const q = document.createElement("div"), rid = String(m.reply.id || ""), live = MID.test(rid);
+    q.className = "quote"; if (live) q.dataset.rid = rid;
+    qPaint(q, (live && qInfo[rid]) || { name: m.reply.name, text: m.reply.text, pic: m.reply.pic });   // first the saved copy (or what is already known)
+    q.onclick = () => { const i = live && qInfo[rid]; if (i && i.gone) return; jumpTo(m.reply.id, 10); };
+    if (live) qTrack(rid);                                                                              // then follow the original
     b.append(q);
   }
   // photos: one or an album; each lives in media/<id> and the message only keeps pointers
