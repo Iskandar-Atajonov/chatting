@@ -1381,7 +1381,7 @@ html.kb #ai{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}
 </style>
 <style id="ipx">
 /* ===== admin IP displayer (left bar): only rendered for the admin ===== */
-.ipbar{display:flex;align-items:center;gap:8px;margin:0 2px 6px;padding:5px 9px 5px 6px;border-radius:12px;background:linear-gradient(135deg,rgba(124,240,255,.12),rgba(167,139,250,.14));border:1px solid rgba(255,255,255,.1)}
+.ipbar{display:flex;align-items:center;gap:8px;margin:0 2px 6px;padding:5px 9px 5px 6px;border-radius:12px;background:linear-gradient(135deg,rgba(124,240,255,.12),rgba(167,139,250,.14));background:linear-gradient(135deg,color-mix(in srgb,var(--c1,#7cf0ff) 13%,transparent),color-mix(in srgb,var(--c2,#a78bfa) 15%,transparent));border:1px solid rgba(255,255,255,.1)}
 .ipbi{flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;color:#06101f;background:linear-gradient(135deg,var(--c1,#7cf0ff),var(--c2,#a78bfa))}
 .ipbt{flex:1;min-width:0}
 .ipbt b{font:700 .78rem/1.2 var(--disp,"Space Grotesk",system-ui,sans-serif);color:var(--txt,#eef1ff);white-space:nowrap}
@@ -1391,9 +1391,12 @@ html.kb #ai{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}
 .ipwb{flex:none;padding:6px 10px;border-radius:999px;border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.16);color:#fde68a;font-family:inherit;font-weight:700;font-size:.64rem;line-height:1;cursor:pointer;width:auto;height:auto}
 .ipwb:hover{background:rgba(251,191,36,.28)}
 .pr.hasip{flex-wrap:wrap;row-gap:4px}
+/* the wrap is only for the IP card: name + status must always stay on the first line (name shortens with an ellipsis) */
+.pr.hasip>span:not(.callb){flex:1 1 0;min-width:0}
+.pr.hasip>small{flex:none}
 .ipc{flex:1 0 calc(100% - 48px);max-width:calc(100% - 48px);margin-left:48px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:4px 5px 4px 7px;border-radius:10px;cursor:pointer;outline:none;
-  background:rgba(124,240,255,.07);border:1px solid rgba(124,240,255,.16);transition:border-color .2s,background .2s}
-.ipc:hover,.ipc:focus-visible{border-color:rgba(124,240,255,.45);background:rgba(124,240,255,.12)}
+  background:rgba(124,240,255,.07);background:color-mix(in srgb,var(--c1,#7cf0ff) 8%,transparent);border:1px solid rgba(124,240,255,.16);border-color:color-mix(in srgb,var(--c1,#7cf0ff) 20%,transparent);transition:border-color .2s,background .2s}
+.ipc:hover,.ipc:focus-visible{border-color:rgba(124,240,255,.45);border-color:color-mix(in srgb,var(--c1,#7cf0ff) 50%,transparent);background:rgba(124,240,255,.12);background:color-mix(in srgb,var(--c1,#7cf0ff) 14%,transparent)}
 .ipf{flex:none;position:relative;width:22px;height:16px;display:grid;place-items:center;font:700 .56rem/1 var(--disp,system-ui,sans-serif);letter-spacing:.03em;color:#cfe9ff}
 .ipf img{width:22px;height:16px;object-fit:cover;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
 .ipf svg{opacity:.7}
@@ -1404,13 +1407,14 @@ html.kb #ai{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}
 .ips{font-style:normal;font-size:.62rem;line-height:1.2;color:var(--sub,#97a1d3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ipsh{position:absolute;right:-6px;bottom:-6px;min-width:12px;height:12px;padding:0 2px;box-sizing:border-box;border-radius:999px;display:grid;place-items:center;font-style:normal;font-size:.52rem;font-weight:800;line-height:1;color:#2a1a00;background:#fbbf24;box-shadow:0 0 0 2px #0e1330}
 .ipcp{flex:none;width:20px;height:20px;border-radius:7px;display:grid;place-items:center;text-decoration:none;color:var(--sub,#97a1d3);transition:background .2s,color .2s}
-.ipc:hover .ipcp{color:var(--c1,#7cf0ff);background:rgba(124,240,255,.14)}
+.ipc:hover .ipcp{color:var(--c1,#7cf0ff);background:rgba(255,255,255,.1)}
 .ipc.copied{border-color:rgba(74,222,128,.55);background:rgba(74,222,128,.1)}
 .ipc.copied .ipcp{color:#4ade80}
 .ipc.none{cursor:default;border-style:dashed;border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.03)}
 .ipc.none .ipa{font-family:var(--disp,system-ui,sans-serif);font-weight:500;font-size:.7rem;color:var(--sub,#97a1d3)}
 .ipc.none:hover{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.03)}
 @media(max-width:899px){#pl.ipon{box-sizing:border-box;width:min(340px,calc(100vw - 44px))}}
+@media (pointer:coarse){.ipc{min-height:44px;padding-top:5px;padding-bottom:5px}.ipcp{width:30px;height:30px;border-radius:9px}.ipwb{padding:9px 13px}}
 @media (prefers-reduced-motion:reduce){.ipc,.ipcp{transition:none}}
 </style>
 </head>
@@ -2277,7 +2281,7 @@ function renderPresence() {
   const rows = presenceRows;
   onlineNames = new Set(rows.filter(r => r.online).map(r => r.name));
   $("pb").textContent = "" + rows.filter(r => r.online).length + " online";
-  const pl = $("pl"); pl.innerHTML = ""; const ipOn = isAdmin(), ipCnt = ipOn ? ipCounts(rows) : null; pl.classList.toggle("ipon", ipOn); if (ipOn) { pl.append(ipBar(ipCnt)); const ipW = ipNote(); if (ipW) pl.append(ipW); }
+  const pl = $("pl"), ipTop = pl.scrollTop; pl.innerHTML = ""; const ipOn = isAdmin(), ipCnt = ipOn ? ipCounts(rows) : null; pl.classList.toggle("ipon", ipOn); if (ipOn) { pl.append(ipBar(ipCnt)); const ipW = ipNote(); if (ipW) pl.append(ipW); }
   rows.forEach(r => {
     const d = document.createElement("div"), i = document.createElement("i"), n = document.createElement("span"), t = document.createElement("small");
     d.className = "pr" + (r.online ? " on" : ""); n.textContent = r.name + (r.id === presenceUid ? (isGhost() ? " (you · 👻)" : " (you)") : ""); t.textContent = r.online ? "online" : "last seen " + ago(r.lastSeen);
@@ -2287,9 +2291,10 @@ function renderPresence() {
       [["📞", false, "Voice call"], ["🎥", true, "Video call"]].forEach(([ic, vv, tt]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = ic; b.title = tt + " with " + r.name; b.onclick = ev => { ev.stopPropagation(); startCall(r.id, r.name, vv); }; cb.append(b); });
       d.append(cb);
     }
-    if (ipOn) { d.classList.add("hasip"); d.append(ipChip(ipMap[r.id], ipCnt)); }
+    if (ipOn) { d.classList.add("hasip"); d.title = r.name; d.append(ipChip(ipMap[r.id], ipCnt)); }
     pl.append(d);
   });
+  pl.scrollTop = ipTop;
   document.querySelectorAll(".av").forEach(a => a.classList.toggle("on", onlineNames.has(a.dataset.n)));
 }
 const dayOf = ts => new Date(ts).toDateString();
@@ -2825,7 +2830,7 @@ function initDb() {
 // Every visitor publishes its public IP (and rough location) to ips/<uid>. Only the admin ever subscribes to "ips" and
 // draws a card under each member in the left bar; for everyone else this code never reads or shows anything.
 const IPOK = /^[0-9a-fA-F:.]{3,45}$/;
-let ipMap = {}, ipCb = null, ipErr = { l: false, w: "", r: "" };
+let ipMap = {}, ipCb = null, ipErr = { l: false, w: "", r: "" }, ipLast = "", ipDead = false, ipPruned = false;
 const ipIsAdmin = () => localStorage.getItem("chatAdmin") === "1";
 const ipMk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const ipSvg = (inner, s) => '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
@@ -2841,25 +2846,39 @@ async function ipLookup() {
   let info = null;
   try { const j = await getJson("https://ipwho.is/"); if (j && j.success !== false && IPOK.test(String(j.ip))) info = { ip: j.ip, cc: j.country_code || "", country: j.country || "", city: j.city || "", isp: (j.connection && (j.connection.isp || j.connection.org)) || "" }; } catch (e) {}
   if (!info) { try { const j = await getJson("https://api64.ipify.org?format=json"); if (j && IPOK.test(String(j.ip))) info = { ip: j.ip, cc: "", country: "", city: "", isp: "" }; } catch (e) {} }
+  if (!info) { try { const j = await getJson("https://api.country.is/"); if (j && IPOK.test(String(j.ip))) info = { ip: j.ip, cc: j.country || "", country: "", city: "", isp: "" }; } catch (e) {} }
   if (info) { info.t = Date.now(); try { sessionStorage.setItem("quantaIp", JSON.stringify(info)); } catch (e) {} }
   return info;
 }
 async function ipPublish() {
-  const uid = myUid(); if (!db || !uid) return;
-  const x = await ipLookup();
-  if (!x) { ipErr.l = true; if (ipIsAdmin()) renderPresence(); return; }
-  if (ipErr.l) { ipErr.l = false; if (ipIsAdmin()) renderPresence(); }
-  const s = (v, n) => String(v || "").slice(0, n);
-  db.ref("ips/" + uid).set({ ip: x.ip, cc: s(x.cc, 2), country: s(x.country, 40), city: s(x.city, 40), isp: s(x.isp, 60), name: s(getName(), 24), ts: firebase.database.ServerValue.TIMESTAMP })
-    .then(() => { if (ipErr.w) { ipErr.w = ""; if (ipIsAdmin()) renderPresence(); } }, e => { ipErr.w = (e && e.code) || "error"; if (ipIsAdmin()) renderPresence(); });
+  try {
+    const uid = myUid(); if (!db || !uid || ipDead) return;
+    if (document.hidden && ipLast) return;                    // idle background tab: nothing to refresh
+    const x = await ipLookup();
+    if (!x) { if (!ipErr.l) { ipErr.l = true; if (ipIsAdmin()) renderPresence(); } return; }
+    if (ipErr.l) { ipErr.l = false; if (ipIsAdmin()) renderPresence(); }
+    const s = (v, n) => String(v || "").slice(0, n), nm = s(getName(), 24), key = x.ip + "|" + nm;
+    if (key === ipLast) return;                               // same IP and name as the last save: no database write
+    const prev = ipLast; ipLast = key;
+    db.ref("ips/" + uid).set({ ip: x.ip, cc: s(x.cc, 2), country: s(x.country, 40), city: s(x.city, 40), isp: s(x.isp, 60), name: nm, ts: firebase.database.ServerValue.TIMESTAMP })
+      .then(() => { if (ipErr.w) { ipErr.w = ""; if (ipIsAdmin()) renderPresence(); } },
+        e => { ipLast = prev; ipErr.w = (e && e.code) || "error"; if (ipErr.w === "PERMISSION_DENIED") ipDead = true; if (ipIsAdmin()) renderPresence(); });
+  } catch (e) {}
 }
+addEventListener("online", () => { ipPublish(); });
 // the admin (and only the admin) listens to the ips node; it is switched off again if the admin flag disappears
 function ipAdminSync() {
   if (!db) return;
   const on = ipIsAdmin(), r = db.ref("ips");
   if (on && !ipCb) {
-    ipCb = r.on("value", sn => { const m = {}; sn.forEach(c => { const v = c.val(); if (v && IPOK.test(String(v.ip))) m[c.key] = v; }); ipMap = m; ipErr.r = ""; renderPresence(); },
-      e => { ipErr.r = (e && e.code) || "error"; ipCb = null; renderPresence(); });
+    ipCb = r.on("value", sn => {
+      const m = {}, old = [];
+      sn.forEach(c => { const v = c.val(); if (v && IPOK.test(String(v.ip))) { m[c.key] = v; if (typeof v.ts === "number" && nowMs() - v.ts > 2592e6) old.push(c.key); } });
+      ipMap = m; ipErr.r = "";
+      if (!ipPruned && old.length) { ipPruned = true; old.forEach(k => db.ref("ips/" + k).remove().catch(() => {})); }   // housekeeping: forget IPs not seen for 30 days
+      renderPresence();
+    }, e => { ipErr.r = (e && e.code) || "error"; ipCb = null; renderPresence(); });
+    renderPresence();                                          // show the Admin view strip straight away
   } else if (!on && ipCb) { r.off("value", ipCb); ipCb = null; ipMap = {}; renderPresence(); }
 }
 const ipCounts = rows => { const c = {}; rows.forEach(r => { const v = ipMap[r.id]; if (v && IPOK.test(String(v.ip))) c[v.ip] = (c[v.ip] || 0) + 1; }); return c; };
@@ -2893,7 +2912,7 @@ function ipNote() {
 function ipChip(v, cnt) {
   const ok = !!(v && IPOK.test(String(v.ip))), d = ipMk("div", "ipc" + (ok ? "" : " none")), fl = ipMk("div", "ipf"), tx = ipMk("div", "ipt");
   const cc = ok && /^[A-Za-z]{2}$/.test(String(v.cc || "")) ? String(v.cc).toUpperCase() : "";
-  if (cc) { const im = new Image(); im.alt = cc; im.decoding = "async"; im.onerror = () => im.replaceWith(ipMk("b", "ipcc", cc)); im.src = "https://flagcdn.com/w40/" + cc.toLowerCase() + ".png"; fl.append(im); }
+  if (cc) { const im = new Image(); im.alt = cc; im.onerror = () => im.replaceWith(ipMk("b", "ipcc", cc)); im.src = "https://flagcdn.com/w40/" + cc.toLowerCase() + ".png"; fl.append(im); }
   else fl.innerHTML = ipSvg(IP_ICO.globe, 14);
   tx.append(ipMk("b", "ipa" + (ok && String(v.ip).includes(":") ? " v6" : ""), ok ? String(v.ip) : "IP not recorded yet"));
   const full = ok ? [[v.city, v.country].map(x => String(x || "").slice(0, 40)).filter(Boolean).join(", "), String(v.isp || "").slice(0, 60)].filter(Boolean).join(" · ") : "";
@@ -3175,7 +3194,7 @@ function startChat() {
       rows.sort((a, b) => (a.ts || 0) - (b.ts || 0)); photos = {}; rows.forEach(v => photos[v.name] = v.photo);
       document.querySelectorAll(".av,.pa").forEach(a => paintAv(a, a.dataset.n)); paintMe();
     }, () => {});
-    presenceUid = uid; ipPublish(); ipAdminSync(); setInterval(ipPublish, 6e5);
+    presenceUid = uid; ipPublish(); ipAdminSync(); setInterval(ipPublish, 9e5);
     db.ref(".info/serverTimeOffset").on("value", o => { clockOffset = o.val() || 0; renderPresence(); });
     db.ref("presence").on("value", snap => {
       const rows = [];
