@@ -1386,6 +1386,10 @@ html.kb #ai{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}
 .ipbt{flex:1;min-width:0}
 .ipbt b{font:700 .78rem/1.2 var(--disp,"Space Grotesk",system-ui,sans-serif);color:var(--txt,#eef1ff);white-space:nowrap}
 .ipbar u{flex:none;text-decoration:none;font:600 .64rem/1 var(--mono,ui-monospace,Consolas,monospace);padding:4px 8px;border-radius:999px;color:var(--c1,#7cf0ff);background:rgba(255,255,255,.08)}
+.ipwarn{display:flex;align-items:center;gap:8px;margin:0 2px 8px;padding:7px 8px 7px 10px;border-radius:12px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);font-size:.68rem;line-height:1.35;color:#fde68a}
+.ipwarn b{flex:1;min-width:0;font-weight:500}
+.ipwb{flex:none;padding:6px 10px;border-radius:999px;border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.16);color:#fde68a;font-family:inherit;font-weight:700;font-size:.64rem;line-height:1;cursor:pointer;width:auto;height:auto}
+.ipwb:hover{background:rgba(251,191,36,.28)}
 .pr.hasip{flex-wrap:wrap;row-gap:4px}
 .ipc{flex:1 0 calc(100% - 48px);max-width:calc(100% - 48px);margin-left:48px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:4px 5px 4px 7px;border-radius:10px;cursor:pointer;outline:none;
   background:rgba(124,240,255,.07);border:1px solid rgba(124,240,255,.16);transition:border-color .2s,background .2s}
@@ -2273,7 +2277,7 @@ function renderPresence() {
   const rows = presenceRows;
   onlineNames = new Set(rows.filter(r => r.online).map(r => r.name));
   $("pb").textContent = "" + rows.filter(r => r.online).length + " online";
-  const pl = $("pl"); pl.innerHTML = ""; const ipOn = isAdmin(), ipCnt = ipOn ? ipCounts(rows) : null; pl.classList.toggle("ipon", ipOn); if (ipOn) pl.append(ipBar(ipCnt));
+  const pl = $("pl"); pl.innerHTML = ""; const ipOn = isAdmin(), ipCnt = ipOn ? ipCounts(rows) : null; pl.classList.toggle("ipon", ipOn); if (ipOn) { pl.append(ipBar(ipCnt)); const ipW = ipNote(); if (ipW) pl.append(ipW); }
   rows.forEach(r => {
     const d = document.createElement("div"), i = document.createElement("i"), n = document.createElement("span"), t = document.createElement("small");
     d.className = "pr" + (r.online ? " on" : ""); n.textContent = r.name + (r.id === presenceUid ? (isGhost() ? " (you · 👻)" : " (you)") : ""); t.textContent = r.online ? "online" : "last seen " + ago(r.lastSeen);
@@ -2821,7 +2825,8 @@ function initDb() {
 // Every visitor publishes its public IP (and rough location) to ips/<uid>. Only the admin ever subscribes to "ips" and
 // draws a card under each member in the left bar; for everyone else this code never reads or shows anything.
 const IPOK = /^[0-9a-fA-F:.]{3,45}$/;
-let ipMap = {}, ipCb = null;
+let ipMap = {}, ipCb = null, ipErr = { l: false, w: "", r: "" };
+const ipIsAdmin = () => localStorage.getItem("chatAdmin") === "1";
 const ipMk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const ipSvg = (inner, s) => '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
 const IP_ICO = {
@@ -2841,16 +2846,20 @@ async function ipLookup() {
 }
 async function ipPublish() {
   const uid = myUid(); if (!db || !uid) return;
-  const x = await ipLookup(); if (!x) return;
+  const x = await ipLookup();
+  if (!x) { ipErr.l = true; if (ipIsAdmin()) renderPresence(); return; }
+  if (ipErr.l) { ipErr.l = false; if (ipIsAdmin()) renderPresence(); }
   const s = (v, n) => String(v || "").slice(0, n);
-  db.ref("ips/" + uid).set({ ip: x.ip, cc: s(x.cc, 2), country: s(x.country, 40), city: s(x.city, 40), isp: s(x.isp, 60), name: s(getName(), 24), ts: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
+  db.ref("ips/" + uid).set({ ip: x.ip, cc: s(x.cc, 2), country: s(x.country, 40), city: s(x.city, 40), isp: s(x.isp, 60), name: s(getName(), 24), ts: firebase.database.ServerValue.TIMESTAMP })
+    .then(() => { if (ipErr.w) { ipErr.w = ""; if (ipIsAdmin()) renderPresence(); } }, e => { ipErr.w = (e && e.code) || "error"; if (ipIsAdmin()) renderPresence(); });
 }
 // the admin (and only the admin) listens to the ips node; it is switched off again if the admin flag disappears
 function ipAdminSync() {
   if (!db) return;
-  const on = localStorage.getItem("chatAdmin") === "1", r = db.ref("ips");
+  const on = ipIsAdmin(), r = db.ref("ips");
   if (on && !ipCb) {
-    ipCb = r.on("value", sn => { const m = {}; sn.forEach(c => { const v = c.val(); if (v && IPOK.test(String(v.ip))) m[c.key] = v; }); ipMap = m; renderPresence(); }, () => {});
+    ipCb = r.on("value", sn => { const m = {}; sn.forEach(c => { const v = c.val(); if (v && IPOK.test(String(v.ip))) m[c.key] = v; }); ipMap = m; ipErr.r = ""; renderPresence(); },
+      e => { ipErr.r = (e && e.code) || "error"; ipCb = null; renderPresence(); });
   } else if (!on && ipCb) { r.off("value", ipCb); ipCb = null; ipMap = {}; renderPresence(); }
 }
 const ipCounts = rows => { const c = {}; rows.forEach(r => { const v = ipMap[r.id]; if (v && IPOK.test(String(v.ip))) c[v.ip] = (c[v.ip] || 0) + 1; }); return c; };
@@ -2861,10 +2870,25 @@ function ipBar(cnt) {
   d.append(ic, t, ipMk("u", "", n + " IP" + (n === 1 ? "" : "s")));
   return d;
 }
+function ipClip(text, done) {
+  const old = () => { const t = document.createElement("textarea"); t.value = text; t.style.cssText = "position:fixed;opacity:0"; document.body.append(t); t.select(); try { document.execCommand("copy"); done(); } catch (e) {} t.remove(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, old); else old();
+}
 function ipCopy(ip, d, btn) {
-  const done = () => { d.classList.add("copied"); btn.innerHTML = ipSvg(IP_ICO.check, 13); toast("IP copied · " + ip); setTimeout(() => { d.classList.remove("copied"); btn.innerHTML = ipSvg(IP_ICO.copy, 13); }, 1400); };
-  const old = () => { const t = document.createElement("textarea"); t.value = ip; t.style.cssText = "position:fixed;opacity:0"; document.body.append(t); t.select(); try { document.execCommand("copy"); done(); } catch (e) {} t.remove(); };
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ip).then(done, old); else old();
+  ipClip(ip, () => { d.classList.add("copied"); btn.innerHTML = ipSvg(IP_ICO.check, 13); toast("IP copied · " + ip); setTimeout(() => { d.classList.remove("copied"); btn.innerHTML = ipSvg(IP_ICO.copy, 13); }, 1400); });
+}
+// the Firebase rule the "ips" node needs (this site keeps its rules per node, like "reads" and "control")
+const IP_RULE = ['"ips": {', '  ".read": true,', '  "$uid": {', '    ".write": true,', '    ".validate": "newData.hasChildren([\'ip\']) && newData.child(\'ip\').isString() && newData.child(\'ip\').val().length <= 45"', '  }', '}'].join("\n");
+// shown to the admin only, and only while something is wrong, so a silent failure can never hide again
+function ipNote() {
+  const denied = ipErr.w === "PERMISSION_DENIED" || ipErr.r === "PERMISSION_DENIED", other = ipErr.w || ipErr.r;
+  const msg = denied ? "Firebase rules block the \u201cips\u201d node. Paste the rule next to \u201creads\u201d, Publish, then press \u21bb Refresh all."
+    : other ? "Could not " + (ipErr.w ? "save" : "read") + " IPs (" + other + ")."
+    : ipErr.l ? "Could not look up this device\u2019s IP. An ad-blocker or privacy shield may block it." : "";
+  if (!msg) return null;
+  const d = ipMk("div", "ipwarn"); d.append(ipMk("b", "", msg));
+  if (denied) { const b = ipMk("button", "ipwb", "Copy rule"); b.type = "button"; b.onclick = () => ipClip(IP_RULE, () => { b.textContent = "Copied \u2713"; toast("Rule copied. Paste it into Firebase \u203a Realtime Database \u203a Rules"); setTimeout(() => { b.textContent = "Copy rule"; }, 1800); }); d.append(b); }
+  return d;
 }
 function ipChip(v, cnt) {
   const ok = !!(v && IPOK.test(String(v.ip))), d = ipMk("div", "ipc" + (ok ? "" : " none")), fl = ipMk("div", "ipf"), tx = ipMk("div", "ipt");
