@@ -2869,7 +2869,7 @@ function sendPhotos(data, list) {
 }
 const getName = () => (localStorage.getItem("chatName") || "Guest");
 
-const ADMIN_HASH = "ebfb7346e11e04780dc9b2129b92e6d8417147e3e34e630cc205ff558d127d64"; // SHA-256 of your admin password (used with /refresh <password> in the chat)
+const ADMIN_HASH = "6e9d7e0edf107376d206d30228550795557d5fbabe6716a43e774f18fd22b41e"; // SHA-256 of your admin password (used with /refresh <password> in the chat)
 function initDb() {
   if (db) return db;
   if (String(firebaseConfig.apiKey).startsWith("YOUR_") || String(firebaseConfig.databaseURL).startsWith("YOUR_")) throw new Error("config");
