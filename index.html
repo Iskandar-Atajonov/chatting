@@ -1466,6 +1466,122 @@ html.kb #ai{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}
 @media (pointer:coarse){.pchev{width:34px;height:34px;border-radius:11px}}
 @media (prefers-reduced-motion:reduce){.pr,.pchev,.pchev svg,.ipw,.pr.open .ipw{transition:none}.pr:hover{transform:none}}
 </style>
+<style id="plus">
+/* ===== v26: more Telegram features ===== */
+/* message box that grows with the text */
+#send{align-items:flex-end}
+#send .pill{height:auto;min-height:54px;align-items:flex-end;border-radius:27px}
+#send .pill .ib{margin-bottom:2px}
+#send .pill textarea#txt{flex:1;min-width:0;display:block;margin:0;background:transparent;border:0;outline:0;resize:none;color:inherit;font:inherit;font-size:.95rem;line-height:1.4;padding:11.5px 6px;max-height:140px;overflow-y:auto;scrollbar-width:none;box-shadow:none}
+#send .pill textarea#txt::-webkit-scrollbar{display:none}
+#send .pill textarea#txt::placeholder{color:#6f79ad}
+#cnt{align-self:center;flex:none;font-size:.7rem;color:#8f99cc;padding:0 2px}
+#cnt[hidden]{display:none}
+.bub{white-space:pre-wrap}
+
+/* sticker, emoji and @mention suggestions */
+#send.sugon,#chat.selecting #send{z-index:7}
+#send #sug{position:absolute;left:clamp(10px,3.2vw,48px);bottom:100%;margin-bottom:2px;width:max-content;max-width:min(560px,calc(100% - 2 * clamp(10px,3.2vw,48px)));display:flex;flex-direction:column;padding:5px;border-radius:22px;background:rgba(16,21,52,.92);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);border:1px solid rgba(255,255,255,.12);box-shadow:0 24px 60px -16px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.08);transform-origin:36px 100%;animation:sugIn .3s cubic-bezier(.2,1.35,.4,1) both}
+#send #sug[hidden]{display:none}
+#send #sug::after{content:"";position:absolute;left:28px;bottom:-6px;width:10px;height:10px;transform:rotate(45deg);background:rgb(16,21,50);border-right:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(255,255,255,.12)}
+.sg-row{display:flex;gap:2px;min-width:0;padding:3px 2px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.sg-row::-webkit-scrollbar{display:none}
+.sg-row.fade{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}
+.sg-st + .sg-em{border-top:1px solid rgba(255,255,255,.09)}
+#send #sug button{flex:none;display:grid;place-items:center;border:0;padding:0;border-radius:14px;background:none;color:#e8ecff;font:inherit;font-weight:400;cursor:pointer;transition:background .15s,transform .18s cubic-bezier(.3,1.8,.4,1);animation:sugPop .42s cubic-bezier(.3,1.7,.4,1) backwards;animation-delay:calc(var(--i,0) * 28ms)}
+#send #sug .sg-st button{width:72px;height:72px}
+#send #sug .sg-em button{width:42px;height:38px;font-size:1.45rem;line-height:1}
+#send #sug button:hover,#send #sug button.on{background:rgba(124,240,255,.15);transform:translateY(-2px) scale(1.07)}
+#send #sug button.on{box-shadow:inset 0 0 0 1.5px var(--c1)}
+#send #sug button:active{transform:scale(.9)}
+#send #sug.men{width:min(300px,calc(100% - 2 * clamp(10px,3.2vw,48px)))}
+#send #sug.men button{display:flex;align-items:center;gap:10px;width:100%;padding:7px 10px;text-align:left}
+#send #sug.men button:hover,#send #sug.men button.on{transform:none}
+#send #sug.men button{animation-name:sugRow}
+@keyframes sugRow{from{opacity:0;transform:translateY(8px)}}
+#fsz + .sp-btns{margin-top:14px}
+#sug .pa{width:30px;height:30px;font-size:.8rem;flex:none}
+#sug .mn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes sugIn{from{opacity:0;transform:translateY(12px) scale(.9)}}
+@keyframes sugPop{from{opacity:0;transform:scale(.3) rotate(-14deg)}}
+
+/* send without sound */
+#send #silm{position:absolute;right:clamp(10px,3.2vw,48px);bottom:100%;margin-bottom:2px;z-index:8;padding:6px;border-radius:16px;background:rgba(16,21,52,.95);border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 50px -12px rgba(0,0,0,.8);animation:sugIn .2s both}
+#send #silm[hidden]{display:none}
+#send #silm button{border:0;background:none;color:#e8ecff;font:inherit;font-weight:500;padding:10px 14px;border-radius:11px;cursor:pointer}
+#send #silm button:hover{background:rgba(255,255,255,.1)}
+
+/* message menu extras */
+#mm{max-height:calc(100% - 16px);overflow-y:auto;max-width:290px}
+#mm .em{display:grid;grid-template-columns:repeat(5,1fr);justify-items:center}
+#mm .mi{margin-top:4px;padding:7px 10px 3px;border-top:1px solid var(--line);font-size:.76rem;color:#a7b0dc;line-height:1.5}
+.rxall{display:grid;grid-template-columns:repeat(7,36px);gap:2px;max-height:250px;overflow-y:auto}
+#mm .rxall button{width:36px;height:36px;border:0;border-radius:10px;background:none;font-size:1.3rem;cursor:pointer;padding:0}
+#mm .rxall button:hover{background:rgba(255,255,255,.1)}
+
+/* delete for me, selection */
+#msgs .m.hid,#msgs .day[hidden]{display:none}
+#chat.selecting #msgs .m{cursor:pointer;border-radius:16px;transition:background .15s}
+#chat.selecting #msgs .m::before{content:"";align-self:center;flex:none;width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.4)}
+#chat.selecting #msgs .m.sel::before{content:"✓";display:grid;place-items:center;border-color:var(--c1);background:var(--c1);color:#06102c;font-size:.75rem;font-weight:700}
+#chat.selecting #msgs .m.sel{background:rgba(124,240,255,.1)}
+#chat.selecting #msgs .rb,#chat.selecting #msgs .mb{display:none}
+#send #selbar{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 10px 14px;background:var(--b2,#070a1a)}
+#send #selbar[hidden]{display:none}
+#send #selbar button{display:flex;align-items:center;gap:5px;min-height:40px;padding:0 12px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(255,255,255,.06);color:#e8ecff;font:inherit;font-size:.85rem;font-weight:500;cursor:pointer;white-space:nowrap}
+#send #selbar button:disabled{opacity:.35;cursor:default}
+#send #selbar button.danger{color:#ff9d8a}
+#selbar b{font-size:.85rem;margin-right:auto;white-space:nowrap}
+@media(max-width:620px){#send #selbar{gap:4px;padding-left:6px;padding-right:6px}#send #selbar button{padding:0 11px}#send #selbar button i + span{display:none}#selbar b{font-size:.78rem}}
+#selbar button i{font-style:normal}
+
+/* files, voice speed, hashtags, location */
+.fcard{display:flex;align-items:center;gap:11px;min-width:210px;max-width:100%;margin:3px 0;padding:9px 12px;border:0;border-radius:14px;background:rgba(255,255,255,.08);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.me .fcard{background:rgba(7,16,48,.12)}
+.fic{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--c1),var(--c2));color:#06102c;font-size:.6rem;font-weight:700}
+.me .fic{background:#0b1846;color:#fff}
+.finfo{display:flex;flex-direction:column;min-width:0}
+.finfo b{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.86rem}
+.bub .finfo small{margin:0;font-size:.72rem;font-weight:500;opacity:.7;display:block}
+.vrate{flex:none;border:0;border-radius:999px;padding:3px 8px;background:rgba(255,255,255,.12);color:inherit;font:600 .7rem Inter,system-ui,sans-serif;cursor:pointer}
+.me .vrate{background:rgba(7,16,48,.14)}
+.htag{display:inline;border:0;padding:0;background:none;font:inherit;color:var(--c1);cursor:pointer}
+.me .htag{color:inherit;text-decoration:underline}
+.maplink{display:inline-block;margin-top:4px;font-weight:600}
+
+/* settings and saved messages */
+#fsz{display:flex;gap:6px;margin-top:6px}
+#fsz button{flex:1;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:7px 2px;background:none;color:inherit;font:inherit;font-size:.78rem;cursor:pointer}
+#fsz button.on{border-color:var(--c1);background:rgba(124,240,255,.12)}
+#chat[data-fs=s] .bub{font-size:.84rem}
+#chat[data-fs=l] .bub{font-size:1.07rem}
+#chat[data-fs=xl] .bub{font-size:1.22rem}
+#bm{position:fixed;inset:0;z-index:65;display:grid;place-items:center;background:rgba(3,5,14,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);--c1:#7cf0ff}
+#bm[hidden]{display:none}
+#bm .bm-row{display:flex;align-items:stretch;gap:4px;margin-top:6px}
+#bm .bm-row button{border:0;border-radius:12px;background:rgba(255,255,255,.06);color:inherit;font:inherit;cursor:pointer}
+#bm .bm-go{flex:1;min-width:0;text-align:left;padding:9px 12px}
+#bm .bm-go span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.86rem}
+#bm .bm-go small{display:block;opacity:.6;font-size:.72rem}
+#bm .bm-x{width:38px}
+#bm .bm-close{margin-top:14px;width:100%;border:0;border-radius:999px;padding:10px;background:rgba(255,255,255,.1);color:inherit;font:inherit;cursor:pointer}
+
+@media(max-width:620px){
+  #send .pill{min-height:50px}
+  #send .pill .ib{margin-bottom:0}
+  #send .pill textarea#txt{padding-top:9px;padding-bottom:9px}
+  #send #sug .sg-st button{width:64px;height:64px}
+}
+@media(pointer:coarse){#send .pill textarea#txt{font-size:16px}}
+@media(max-height:500px) and (orientation:landscape){
+  #send .pill{min-height:44px}
+  #send .pill .ib{height:34px;margin:0}
+  #send .pill textarea#txt{padding-top:6px;padding-bottom:6px;max-height:70px}
+  #send #sug .sg-st button{width:50px;height:50px}
+  #sug .sg-st .aemo{--s:42px!important}
+}
+@media(prefers-reduced-motion:reduce){#send #sug,#send #sug button,#send #silm{animation:none}}
+</style>
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas><div class="veil"></div>
@@ -1501,7 +1617,7 @@ html.kb #ai{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}
   <div id="ep" hidden><div class="eptabs"><button type="button" data-t="e">Emoji</button><button type="button" data-t="s">Stickers</button><button type="button" data-t="g">GIFs</button></div><input id="gq" placeholder="Search GIFs" hidden autocomplete="off"><div id="epb"></div></div>
   <form id="send" onsubmit="return false"><div class="pill">
     <button type="button" class="ib" id="emo" aria-label="Emoji" title="Emoji"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></button>
-    <input id="txt" placeholder="Message" autocomplete="off">
+    <textarea id="txt" rows="1" maxlength="500" placeholder="Message" aria-label="Message" autocomplete="off"></textarea><span id="cnt" hidden></span>
     <input id="file" type="file" accept="image/*,video/*" multiple hidden>
     <button type="button" class="ib" id="att" aria-label="Attach photo or video" title="Attach photo or video"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5l-8.2 8.2a5 5 0 01-7-7l8.8-8.8a3.3 3.3 0 014.7 4.7l-8.9 8.9a1.7 1.7 0 01-2.4-2.4l8-8"/></svg></button>
     <button type="button" class="ib" id="cam" aria-label="Record round video" title="Round video message"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2"/></svg></button>
@@ -1520,11 +1636,17 @@ html.kb #ai{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}
       <label class="sp-row"><span>Living background<small>Slowly moving colour glow behind the chat</small></span><span class="sw"><input type="checkbox" id="tBg"><i></i></span></label>
       <label class="sp-row"><span>Animated effects<small>Confetti, hearts and bursts for emoji and reactions</small></span><span class="sw"><input type="checkbox" id="tFx"><i></i></span></label>
     </div>
+    <div class="sp-sec"><span class="sp-l">Chat</span>
+      <label class="sp-row"><span>Sticker &amp; emoji suggestions<small>Ideas above the message box while you type</small></span><span class="sw"><input type="checkbox" id="tSug"><i></i></span></label>
+      <label class="sp-row"><span>Send with Enter<small>Shift+Enter starts a new line</small></span><span class="sw"><input type="checkbox" id="tEnter"><i></i></span></label>
+      <span class="sp-l">Text size</span><div id="fsz"><button type="button" data-fs="s">Small</button><button type="button" data-fs="m">Normal</button><button type="button" data-fs="l">Large</button><button type="button" data-fs="xl">Huge</button></div>
+      <div class="sp-btns"><button id="bmOpen" class="sp-btn" type="button">⭐ Saved messages</button><button id="unhide" class="sp-btn" type="button">👁 Show hidden</button></div>
+    </div>
     <div id="adm" hidden><span class="sp-l">Admin</span>
       <label class="sp-row"><span>👻 Ghost mode<small>Read the chat while everyone sees you as offline. No typing or “seen” ticks are sent.</small></span><span class="sw"><input type="checkbox" id="ghostC"><i></i></span></label>
       <div class="sp-btns"><button id="rf" type="button">↻ Refresh all</button><button id="cl" type="button">🧹 Clean media</button><button id="hClear" type="button" class="sp-btn danger-btn">🗑 Clear chat history</button></div>
     </div>
-    <p class="sp-hint">Formatting: **bold**, __italic__, ~~strike~~, `code`, ||spoiler||, @name. Double-tap a message for ❤️, swipe left to reply, long-press for more. Admins can delete any message.</p>
+    <p class="sp-hint">Formatting: **bold**, __italic__, ~~strike~~, `code`, ||spoiler||, @name. Double-tap a message for ❤️, swipe left to reply, long-press for more. Hold the send button to send without sound. In an empty box, ↑ edits your last message. Ctrl+B bold, Ctrl+I italic. Admins can delete any message.</p>
   </aside>
 </div>
 
@@ -2254,7 +2376,7 @@ html.kb #ai{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}
 })();
 </script>
 <div id="mm" hidden></div>
-<div id="attm" hidden><button type="button" id="aMedia"><span style="background:linear-gradient(135deg,#7cf0ff,#60a5fa)">🖼️</span>Photos or video</button><button type="button" id="aPoll"><span style="background:linear-gradient(135deg,#f0abfc,#a78bfa)">📊</span>Poll</button></div>
+<div id="attm" hidden><button type="button" id="aMedia"><span style="background:linear-gradient(135deg,#7cf0ff,#60a5fa)">🖼️</span>Photos or video</button><button type="button" id="aPoll"><span style="background:linear-gradient(135deg,#f0abfc,#a78bfa)">📊</span>Poll</button><button type="button" id="aFile"><span style="background:linear-gradient(135deg,#5eead4,#38bdf8)">📄</span>File</button><button type="button" id="aLoc"><span style="background:linear-gradient(135deg,#fde68a,#fb923c)">📍</span>Location</button></div>
 <div id="pollm" hidden><div class="pm-box" role="dialog" aria-label="New poll"><b>📊 New poll</b><input id="pq" maxlength="140" placeholder="Ask a question"><div id="pos"></div><div class="pm-act"><button type="button" class="sp-btn" id="pCancel">Cancel</button><button type="button" class="sp-btn go" id="pGo">Create poll</button></div></div></div>
 <div id="toast" hidden role="status"></div>
 <div id="sv" hidden><div class="sv-bg" id="svBg"></div><button class="sv-nav" id="svPrevB" type="button" aria-label="Previous story">‹</button><div class="sv-card" id="svCard"><div class="sv-media" id="svMedia"></div><div id="svTap"></div><div class="sv-cap" id="svCap"></div><div class="sv-bars" id="svBars"></div><div class="sv-hd"><span class="pa" id="svAv"></span><div class="sv-who"><b id="svName"></b><small id="svTime"></small></div><button id="svDel" type="button" title="Delete story" hidden>🗑</button><button id="svX" type="button" title="Close" aria-label="Close stories">✕</button></div><div id="svList" hidden></div><div class="sv-ft"><button id="svViews" type="button" hidden>👁 0</button><div class="sv-reply" id="svReplyBox"><input id="svReply" maxlength="300" placeholder="Reply…" autocomplete="off"><div class="sv-rx"><button type="button">❤️</button><button type="button">🔥</button><button type="button">😂</button><button type="button">😮</button><button type="button">👏</button></div></div></div></div><button class="sv-nav" id="svNextB" type="button" aria-label="Next story">›</button></div>
@@ -2416,7 +2538,7 @@ function msgPics(m) {
 }
 const allMedia = m => {
   if (!m) return [];
-  const ids = [m.video, m.voice, m.round, m.agif].filter(x => x && x.id).map(x => String(x.id));
+  const ids = [m.video, m.voice, m.round, m.agif, m.file].filter(x => x && x.id).map(x => String(x.id));
   if (imgId(m.image)) ids.push(imgId(m.image));
   const al = Array.isArray(m.album) ? m.album : m.album && typeof m.album === "object" ? Object.values(m.album) : [];
   al.forEach(x => { if (x && x.id) ids.push(String(x.id)); });
@@ -2622,7 +2744,7 @@ function openMenu(key, m, anchor) {
   act("↩ Reply", () => { startReply(key, m); mm.hidden = true; });
   tgMenu(act, key, m);
   const mineM = m.uid ? m.uid === myUid() : m.name === getName();
-  if (mineM && !m.poll && !m.sticker) act("✎ Edit", () => { editing = { key, media: !!(m.image || m.album || m.video || m.voice || m.round || m.agif || m.gif) }; $("txt").value = m.text || ""; renderCtx(); $("txt").focus(); mm.hidden = true; });
+  if (mineM && !m.poll && !m.sticker && !m.file) act("✎ Edit", () => { editing = { key, media: !!(m.image || m.album || m.video || m.voice || m.round || m.agif || m.gif) }; $("txt").value = m.text || ""; renderCtx(); $("txt").focus(); mm.hidden = true; });
   if (mineM || localStorage.getItem("chatAdmin") === "1") {
     const d = act("🗑 Delete", () => {
       if (!d.dataset.arm) { d.dataset.arm = "1"; d.textContent = "Tap again to delete"; return; }
@@ -3141,7 +3263,7 @@ function buildMsg(snap) {
           au.onplay = () => { pb.textContent = "⏸"; }; au.onpause = () => { pb.textContent = "▶"; };
           au.onended = () => { fill.style.width = "0"; tm.textContent = fmt(m.voice.dur || 0); };
         }
-        if (au.paused) { if (curAudio && curAudio !== au) curAudio.pause(); curAudio = au; await au.play(); } else au.pause();
+        if (au.paused) { if (curAudio && curAudio !== au) curAudio.pause(); curAudio = au; au.playbackRate = +localStorage.getItem("tgRate") || 1; await au.play(); } else au.pause();
       } catch (e) { pb.textContent = "!"; tm.textContent = "unavailable"; au = null; }
     };
     bar.onclick = ev => { if (au && isFinite(au.duration)) au.currentTime = ev.offsetX / bar.clientWidth * au.duration; };
@@ -3186,10 +3308,17 @@ function jumpTo(id, tries) {
 function regroup() {
   let prev = null;
   for (const el of $("msgs").children) {
-    if (el.classList.contains("m")) { const c = !!prev && prev.dataset.n === el.dataset.n && +el.dataset.ts - +prev.dataset.ts < 3e5; el.classList.toggle("cont", c); if (prev) prev.classList.toggle("more", c); prev = el; }
+    if (el.classList.contains("m")) { if (el.classList.contains("hid")) continue; const c = !!prev && prev.dataset.n === el.dataset.n && +el.dataset.ts - +prev.dataset.ts < 3e5; el.classList.toggle("cont", c); if (prev) prev.classList.toggle("more", c); prev = el; }
     else if (el.classList.contains("day") || el.classList.contains("unread")) { if (prev) prev.classList.remove("more"); prev = null; }
   }
   if (prev) prev.classList.remove("more");
+  // a date heading with nothing visible under it (all "deleted for me") is hidden too
+  let day = null, any = false;
+  for (const el of $("msgs").children) {
+    if (el.classList.contains("day")) { if (day) day.hidden = !any; day = el; any = false; }
+    else if (el.classList.contains("m") && !el.classList.contains("hid")) any = true;
+  }
+  if (day) day.hidden = !any;
 }
 function relayDays() {
   const box = $("msgs"); box.querySelectorAll(".day").forEach(d => d.remove());
@@ -3364,7 +3493,7 @@ async function cleanOldMedia(manual) {
     const ids = allMedia(m);
     if (!ids.length && !m.image && !m.album) return;
     ids.forEach(id => ops.push(db.ref("media/" + id).remove()));
-    ops.push(c.ref.update({ expired: true, image: null, album: null, video: null, voice: null, round: null, agif: null })); n++;
+    ops.push(c.ref.update({ expired: true, image: null, album: null, video: null, voice: null, round: null, agif: null, file: null })); n++;
   });
   await Promise.all(ops); localStorage.setItem("lastClean", String(Date.now()));
   if (manual) note(n ? "Cleaned the media of " + n + " old messages." : "Nothing older than " + CLEAN_DAYS + " days to clean.");
@@ -3419,7 +3548,7 @@ $("send").addEventListener("submit", async e => {
   e.preventDefault();
   const text = $("txt").value.trim();
   clearTimeout(typingTimer); stopTyping();
-  if (editing) {
+  if (editing && !(stk || gifSel || pollDraft || voice || rnd)) {
     const ed = editing; editing = null; $("txt").value = ""; renderCtx();
     if (!text && !ed.media) return note("A message can't be empty. Use Delete to remove it.");
     try { await db.ref("messages/" + ed.key).update({ text: text.slice(0, 500), edited: true }); } catch (err) { note("Could not edit (" + (err.code || "error") + "). Check the rules."); }
@@ -3439,6 +3568,7 @@ $("send").addEventListener("submit", async e => {
   if (!quiet && !text && !pics.length && !vid && !gifUp) return;
   if (!quiet && pics.some(p => p.busy)) return toast("One moment, the photos are still being prepared…");
   const data = { uid: myUid(), name: getName(), text: quiet ? "" : text.slice(0, 500), createdAt: firebase.database.ServerValue.TIMESTAMP };
+  if (window.__silentNext) data.silent = true;
   if (replyTo) { data.reply = { id: replyTo.id || "", name: replyTo.name, text: String(replyTo.text || "").slice(0, 80) }; if (MID.test(replyTo.pic || "")) data.reply.pic = replyTo.pic; }
   const newId = () => db.ref("media").push().key, up = []; let album = null;
   if (quiet) {
@@ -3466,7 +3596,7 @@ $("send").addEventListener("submit", async e => {
   const warn = setTimeout(() => $("msgs").insertAdjacentHTML("beforeend", '<div id="note">Not saved yet. Check: 1) your config values, 2) the databaseURL is exactly the one shown in Realtime Database, 3) the rules are published.</div>'), big ? 600000 : 6000);
   try {
     for (const [id, blob, type] of up) await putMedia(id, blob, type);
-    await db.ref("messages").push(data); clearTimeout(warn);
+    await db.ref("messages").push(data).catch(err => { if (!data.silent) throw err; delete data.silent; return db.ref("messages").push(data); }); clearTimeout(warn);
   } catch (err) {
     clearTimeout(warn);
     // don't leave half-uploaded media behind: it only fills the database
@@ -3552,7 +3682,7 @@ function plainInto(f, s, el) {
   while ((m = MENT.exec(s))) {
     const at = m.index + m[1].length; f.append(linkify(s.slice(last, at)));
     const sp = document.createElement("span"); sp.className = "mention"; sp.textContent = "@" + m[2]; f.append(sp);
-    if (el && m[2].toLowerCase() === getName().toLowerCase()) el.classList.add("ment");
+    if (el && [getName(), getName().split(/\s+/)[0]].some(n => n.toLowerCase() === m[2].toLowerCase())) el.classList.add("ment");
     last = at + 1 + m[2].length; MENT.lastIndex = last;
   }
   f.append(linkify(s.slice(last)));
@@ -3672,7 +3802,7 @@ function toast(t) { const el = $("toast"); el.textContent = t; el.hidden = false
 function ping() { try { tone(880); setTimeout(() => tone(1320), 110); } catch (e) {} }
 
 // ---------- after new messages are placed: unread divider, sound, notifications, effects ----------
-const preview = m => m.text ? String(m.text).slice(0, 90) : m.sticker ? m.sticker + " Sticker" : m.poll ? "📊 " + m.poll.q : msgPics(m).length > 1 ? "🖼 " + msgPics(m).length + " photos" : m.image ? "📷 Photo" : m.video ? "🎬 Video" : m.voice ? "🎤 Voice message" : m.round ? "⏺ Video message" : m.gif || m.agif ? "GIF" : "Message";
+const preview = m => m.text ? String(m.text).slice(0, 90) : m.file ? "📄 " + String(m.file.name || "File").slice(0, 60) : m.sticker ? m.sticker + " Sticker" : m.poll ? "📊 " + m.poll.q : msgPics(m).length > 1 ? "🖼 " + msgPics(m).length + " photos" : m.image ? "📷 Photo" : m.video ? "🎬 Video" : m.voice ? "🎤 Voice message" : m.round ? "⏺ Video message" : m.gif || m.agif ? "GIF" : "Message";
 function updTitle() { document.title = (TG.unread ? "(" + TG.unread + ") " : "") + TG.title; }
 function updFab() { const f = $("fab"); f.classList.toggle("hide", pinned); f.querySelector("b").textContent = TG.fabN ? (TG.fabN > 99 ? "99+" : String(TG.fabN)) : ""; }
 function tgAfterPlace(items, initial) {
@@ -3688,8 +3818,8 @@ function tgAfterPlace(items, initial) {
     if (mine) return;
     if (!pinned) { TG.fabN++; updFab(); }
     if (!chatOpen || document.hidden || !document.hasFocus()) {
-      TG.unread++; updTitle(); if (TG.sound) ping();
-      if (TG.notify && "Notification" in window && Notification.permission === "granted") {
+      TG.unread++; updTitle(); if (TG.sound && !m.silent) ping();
+      if (TG.notify && !m.silent && "Notification" in window && Notification.permission === "granted") {
         try { const n = new Notification((m.name || "Quanta") + (el.classList.contains("ment") ? " mentioned you" : ""), { body: preview(m), tag: "quanta-chat", silent: true }); n.onclick = () => { focus(); n.close(); }; } catch (e) {}
       }
     } else if (TG.sound && el.classList.contains("ment")) ping();
@@ -3736,7 +3866,7 @@ let srHits = [], srI = -1;
 function srRun(keepEl) {
   document.querySelectorAll("#msgs .m.hit").forEach(x => x.classList.remove("hit", "hitc"));
   const q = $("srq").value.trim().toLowerCase(); srHits = [];
-  if (q) document.querySelectorAll("#msgs .m").forEach(el => { if ((el.dataset.t || "").toLowerCase().includes(q) || (el.dataset.n || "").toLowerCase() === q) { el.classList.add("hit"); srHits.push(el); } });
+  if (q) document.querySelectorAll("#msgs .m:not(.hid)").forEach(el => { if ((el.dataset.t || "").toLowerCase().includes(q) || (el.dataset.n || "").toLowerCase() === q) { el.classList.add("hit"); srHits.push(el); } });
   const j = keepEl ? srHits.indexOf(keepEl) : -1; srI = j > 0 ? j - 1 : j === 0 ? 0 : srHits.length - 1; srShow();
 }
 function srShow() {
@@ -4103,6 +4233,574 @@ function hmOpen() { clearTimeout(window.hmT); $("setp").hidden = true; $("hmMsg"
   }, true);
 })();
 </script>
+<script id="plusjs">
+// ===== v26: more Telegram features =====
+// sticker / emoji / @mention suggestions · multi-line box · drafts · send without sound · shortcuts
+// seen by · more reactions · saved messages · delete for me · multi-select · files · location
+// voice speed · hashtags · text size
+(function plusInit() {
+  "use strict";
+  const box = $("msgs"), chat = $("chat"), txt = $("txt"), form = $("send"), count = $("cnt");
+  const coarse = matchMedia("(pointer:coarse)").matches;
+  const store = {
+    get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const mk = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; if (tag === "button") x.type = "button"; return x; };
+  const submit = () => form.dispatchEvent(new Event("submit", { cancelable: true }));
+  const sugOn = () => store.get("plusSug", true) !== false;
+  const enterSends = () => store.get("plusEnter", !coarse) === true;
+
+  // ---------- message box: grows with the text ----------
+  function grow() {
+    txt.style.height = "auto";
+    if (txt.scrollHeight) txt.style.height = Math.min(txt.scrollHeight, 140) + "px";
+    const n = txt.value.length; count.hidden = n < 400; if (n >= 400) count.textContent = n + "/500";
+    if (!$("ep").hidden) $("ep").style.bottom = (form.offsetHeight + 4) + "px";
+    if (pinned) box.scrollTop = box.scrollHeight;
+  }
+  // text set by other code (send, edit, drafts, stories) must resize the box too
+  const proto = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value");
+  Object.defineProperty(txt, "value", { configurable: true, get() { return proto.get.call(txt); }, set(v) { proto.set.call(txt, v); requestAnimationFrame(grow); } });
+  addEventListener("resize", grow);
+
+  // ---------- drafts ----------
+  // admin commands start with "/" and are never stored
+  const saveDraft = () => { if (!editing) store.set("chatDraft", txt.value.startsWith("/") ? "" : txt.value); };
+  const loadDraft = () => { const d = store.get("chatDraft", ""); return typeof d === "string" ? d : ""; };
+  let wasEditing = false;
+  form.addEventListener("submit", () => { wasEditing = !!editing; }, true);
+  form.addEventListener("submit", () => {
+    const back = wasEditing && !editing;
+    sugHide(); $("silm").hidden = true;
+    setTimeout(() => { if (back && !txt.value) txt.value = loadDraft(); saveDraft(); updateGo(); grow(); }, 0);
+  });
+  $("ctx").addEventListener("click", () => {
+    if (!editing) return;
+    setTimeout(() => { if (!editing) { txt.value = loadDraft(); updateGo(); } }, 0);
+  }, true);
+
+  // ---------- suggestions ----------
+  // each mood: emoji row, sticker row, and the words (English | Uzbek | Russian) that bring them up
+  const MOODS = {
+    laugh: { e: "😂 🤣 😆 😅 😹 😁 💀 🤭", s: "🤣 😂 😆 😹 💀 😅 🤪 😝", k: "lol|lmao|rofl|kek|xd|funny|kulgi|kulgili|kuldim|qotdim|лол|кек|ржу|смешно|угар" },
+    smile: { e: "🙂 😊 😄 😁 😇 😉", s: "😊 😄 😁 😇 😉 🥰 🙂 😋", k: "happy|glad|xursand|xursandman|рад|рада" },
+    love: { e: "❤️ 😍 🥰 😘 💖 💕 💋 🫶", s: "😍 🥰 😘 ❤️ 💘 💖 🤗 💋", k: "love|luv|love you|ily|sevgi|sevaman|yaxshi ko'raman|jonim|asalim|люблю|любовь|милая|милый" },
+    sad: { e: "😢 😭 🥺 😔 💔 😞 🥲", s: "😭 😢 🥺 💔 😞 🥲 🤗 😿", k: "sad|cry|crying|miss you|xafa|xafaman|yig'ladim|afsus|sog'indim|грустно|печально|плачу|скучаю|жаль" },
+    angry: { e: "😡 😤 🤬 😠 👿 💢", s: "😡 🤬 😤 😠 👿 🙄", k: "angry|mad|hate|jahlim|asabim|jahlim chiqdi|бесит|злой|злюсь" },
+    wow: { e: "😮 😱 🤯 😲 🤩 👀", s: "🤯 😱 😮 🤩 👀 😲", k: "wow|omg|omfg|shock|voy|vay|voy bo'y|rostdanmi|ого|вау|офигеть|шок|да ладно" },
+    think: { e: "🤔 🧐 🤨 💭 🙄", s: "🤔 🧐 🤨 🙄 😶", k: "hmm|hm|think|o'ylayapman|bilmadim|qiziq|хм|думаю|интересно|не знаю" },
+    thanks: { e: "🙏 🤝 😊 💐 ❤️", s: "🙏 🤝 🥰 💐 😊 ❤️", k: "thanks|thank you|thx|ty|rahmat|raxmat|спасибо|спс|благодарю" },
+    hello: { e: "👋 🤗 😊 🙌", s: "👋 🤗 😊 🙌 😎 🫡", k: "hi|hello|hey|salom|assalomu alaykum|qalaysan|qalesan|привет|здравствуйте|хай" },
+    bye: { e: "👋 🫡 😘 🥲", s: "👋 🫡 😘 🥲 🤗", k: "bye|goodbye|see you|cya|xayr|ko'rishguncha|пока|до свидания|до встречи" },
+    morning: { e: "☀️ 🌅 ☕ 🥱 😊", s: "☀️ 🌅 ☕ 🥱 😊", k: "good morning|gm|xayrli tong|доброе утро" },
+    night: { e: "😴 🌙 🥱 💤 ✨", s: "😴 🌙 🥱 💤 ✨", k: "good night|gn|night|sleep|sleepy|xayrli tun|uxladim|uyqu|спокойной ночи|спать|сплю" },
+    tired: { e: "😩 🥱 😫 😮‍💨 🫠", s: "😩 🥱 😫 😮‍💨 🫠 😴", k: "tired|charchadim|устал|устала" },
+    party: { e: "🎉 🥳 🎊 🎂 🎁 🎈 🏆", s: "🥳 🎉 🎂 🎁 🎊 🎈 🏆 🍾", k: "party|congrats|congratulations|happy birthday|hbd|bayram|tabriklayman|tabrik|tug'ilgan kuning|ura|ура|праздник|поздравляю|с днем рождения" },
+    cool: { e: "😎 🔥 💯 👌 ✨ 🚀", s: "😎 🔥 💯 👌 🤩 ✨", k: "cool|nice|great|awesome|fire|lit|goat|zo'r|zor|ajoyib|gap yo'q|круто|класс|супер|огонь|топ" },
+    ok: { e: "👍 👌 ✅ 🤝 🫡", s: "👍 👌 🤝 🫡 💪", k: "ok|okay|okey|yes|yeah|sure|xo'p|xop|mayli|bo'ldi|albatta|ок|окей|да|хорошо|ладно" },
+    no: { e: "👎 🙅 ❌ 😒", s: "👎 🙅 😒 🙄", k: "no|nope|yo'q|yoq|нет|неа" },
+    sorry: { e: "🥺 🙏 😔 💔", s: "🥺 🙏 😔 😢", k: "sorry|sry|kechir|kechirasiz|uzr|прости|извини|сорри" },
+    please: { e: "🥺 🙏 👉 👈", s: "🥺 🙏 😇", k: "please|pls|plz|iltimos|пожалуйста|плиз" },
+    food: { e: "🍕 🍔 🍟 😋 🤤", s: "😋 🤤 🍕 🍔 🍟 🍿", k: "food|hungry|pizza|burger|ovqat|och qoldim|osh|palov|голоден|еда|кушать|пицца" },
+    drink: { e: "☕ 🍵 🥤 😌", s: "☕ 🍵 🥤 😌", k: "coffee|tea|choy|qahva|кофе|чай" },
+    game: { e: "🎮 ⚽ 🏆 💪 🔥", s: "🎮 ⚽ 🏆 💪 🔥 😤", k: "game|gg|football|o'yin|futbol|игра|футбол|катка" },
+    go: { e: "🚀 💪 🔥 ⚡", s: "🚀 💪 🔥 ⚡ 🛸", k: "let's go|lets go|lesgo|ketdik|qani|давай|погнали" },
+    scared: { e: "😱 😨 😰 👻", s: "😱 😨 😰 👻 🙈", k: "scared|scary|qo'rqdim|qo'rqinchli|страшно|боюсь" }
+  };
+  const norm = s => s.toLowerCase().replace(/ё/g, "е").replace(/[ʻʼ‘’`´]/g, "'");
+  const KEY = new Map();
+  Object.entries(MOODS).forEach(([id, m]) => m.k.split("|").forEach(k => KEY.set(norm(k), id)));
+  const isLaugh = w => {
+    const t = w.replace(/х/g, "x").replace(/а/g, "a").replace(/е/g, "e").replace(/и/g, "i").replace(/п/g, "p");
+    if (/^[ahxp]{4,}$/.test(t) && (t.match(/a/g) || []).length >= 2 && (t.match(/[hx]/g) || []).length >= 2) return true;
+    return /^(?:(?:he){2,}h?|(?:hi){2,}h?|(?:xe){2,}x?|(?:xi){2,}x?|(?:ja){2,}j?|l+o+l+(?:o+l+)*|lm+f*a+o+)$/.test(t);
+  };
+  function moodOfWord(w) {
+    if (!w) return null;
+    if (KEY.has(w)) return KEY.get(w);
+    if (isLaugh(w)) return "laugh";
+    if (/(.)\1{2,}/u.test(w) || /(.)\1$/u.test(w))                  // stretched words: "loooove", "nooo", "дааа"
+      for (const c of [w.replace(/(.)\1{2,}/gu, "$1$1"), w.replace(/(.)\1+/gu, "$1")]) if (KEY.has(c)) return KEY.get(c);
+    return null;
+  }
+  const FACES = [[/<3$/, "love"], [/[:;]-?\*$/, "love"], [/;-?\)+$/, "smile"], [/:-?\){2,}$/, "laugh"], [/:-?\)$/, "smile"], [/(?:^|\s)[:xX]-?D+$/, "laugh"], [/:'?-?\($/, "sad"], [/\){2,}$/, "laugh"], [/\({2,}$/, "sad"]];
+  const bare = e => e.replace(/️/g, "");
+  const has = (id, e) => !!MOODS[id] && (MOODS[id].e + " " + MOODS[id].s).split(" ").some(x => bare(x) === bare(e));
+  const howMany = (s, c) => s.split(c).length - 1;
+  let hit = null, shown = "", muted = "", sel = -1, sugT = 0;
+
+  // what is the person typing right before the cursor?
+  function detect() {
+    const pos = txt.selectionStart, v = txt.value;
+    if (pos !== txt.selectionEnd || (pos < v.length && !/\s/.test(v[pos]))) return null;
+    const before = v.slice(0, pos);
+    if (!before.trim() || /\s{2}$/.test(before) || v.startsWith("/")) return null;
+    const men = /(?:^|\s)@([\p{L}\p{N}_.]{0,24})$/u.exec(before);
+    if (men) return { type: "men", q: men[1].toLowerCase(), start: pos - men[1].length - 1, end: pos };
+    const t = before.replace(/\s$/, "");
+    for (const [re, mood] of FACES) {
+      const f = re.exec(t); if (!f) continue;
+      const face = f[0].replace(/^\s/, "");
+      if (/^\)+$/.test(face) && howMany(t, "(") >= howMany(t, ")")) continue;      // closing brackets of normal text
+      return { type: "mood", mood, start: t.length - face.length, end: t.length, face: true };
+    }
+    const segs = graphemes ? [...graphemes.segment(t)] : [], last = segs[segs.length - 1];
+    if (last && /\p{Emoji_Presentation}|\p{Extended_Pictographic}️/u.test(last.segment)) {
+      const e = last.segment;
+      const mood = hit && hit.mood && has(hit.mood, e) ? hit.mood : Object.keys(MOODS).find(id => has(id, e)) || "";
+      return { type: "mood", mood, emoji: e, start: last.index, end: t.length };
+    }
+    const words = [...before.matchAll(/\S+/g)];
+    for (let n = Math.min(4, words.length); n >= 1; n--) {
+      const part = words.slice(-n);
+      const phrase = part.map(x => norm(x[0])).join(" ").replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}']+$/gu, "");
+      const mood = n === 1 ? moodOfWord(phrase) : KEY.get(phrase);
+      if (mood) return { type: "mood", mood, start: part[0].index, end: part[n - 1].index + part[n - 1][0].length };
+    }
+    return null;
+  }
+
+  const sug = mk("div"); sug.id = "sug"; sug.hidden = true; sug.setAttribute("role", "listbox"); sug.setAttribute("aria-label", "Suggestions"); form.append(sug);
+  function sugHide(mute) { clearTimeout(sugT); if (mute && hit) muted = hit.id; sug.hidden = true; shown = ""; sel = -1; form.classList.remove("sugon"); }
+
+  function people(q) {
+    const seen = new Map(), mine = getName();
+    const add = n => {
+      const tag = (/^[\p{L}\p{N}_.]{2,24}/u.exec(String(n || "")) || [])[0];
+      if (!tag || n === mine || n === "Guest" || seen.has(tag.toLowerCase())) return;
+      seen.set(tag.toLowerCase(), { name: String(n), tag });
+    };
+    presenceRows.forEach(r => add(r.name)); box.querySelectorAll(".m").forEach(x => add(x.dataset.n));
+    const out = [...seen.values()].filter(p => p.tag.toLowerCase().startsWith(q) || p.name.toLowerCase().startsWith(q)).slice(0, 6);
+    return out.length === 1 && out[0].tag.toLowerCase() === q ? [] : out;
+  }
+  function option(label, i, fn) {
+    const b = mk("button"); b.setAttribute("role", "option"); b.setAttribute("aria-label", label); b.style.setProperty("--i", i); b.onclick = fn; return b;
+  }
+  function wireRow(r) {
+    const fade = () => r.classList.toggle("fade", r.scrollWidth - r.clientWidth - r.scrollLeft > 4);
+    r.addEventListener("scroll", fade, { passive: true });
+    r.addEventListener("wheel", e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && r.scrollWidth > r.clientWidth) { r.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+    fade();
+  }
+  function sugShow() {
+    clearTimeout(sugT);
+    if (!chatOpen || !$("ep").hidden || chat.classList.contains("selecting") || document.activeElement !== txt) return sugHide();
+    const h = detect();
+    if (!h) { muted = ""; return sugHide(); }
+    if (h.type === "mood" && !sugOn()) return sugHide();
+    h.id = h.type + ":" + (h.mood || h.emoji || "") + ":" + h.start;
+    if (muted === h.id) return;
+    muted = "";
+    const names = h.type === "men" ? people(h.q) : null;
+    if (names && !names.length) return sugHide();
+    hit = h;
+    const key = names ? "men:" + names.map(p => p.tag).join("|") : h.id + (editing ? ":edit" : "");
+    if (key === shown && !sug.hidden) { if (names && sel < 0) { sel = 0; paintSel(); } return; }
+    shown = key; sel = -1; sug.textContent = ""; sug.className = names ? "men" : "";
+    if (names) {
+      names.forEach((p, i) => {
+        const b = option("Mention " + p.name, i, () => insertMention(p.tag));
+        const av = mk("span", "pa"); av.dataset.n = p.name; paintAv(av, p.name); b.append(av, mk("span", "mn", p.name)); sug.append(b);
+      });
+    } else {
+      const m = MOODS[h.mood];
+      const stickers = m ? m.s.split(" ") : [h.emoji];
+      const recent = store.get("sugRecent", {})[h.mood], at = stickers.indexOf(recent);
+      if (m && at > 0) stickers.unshift(stickers.splice(at, 1)[0]);       // your last pick comes first, like Telegram
+      if (!editing) {
+        const row = mk("div", "sg-row sg-st");
+        stickers.forEach((e, i) => {
+          const b = option("Send " + e + " sticker", i, () => sendSticker(e)), a = animEmoji(e, 60);
+          b.title = "Send sticker"; b.append(a); b.onpointerenter = () => a._replay && a._replay(); row.append(b);
+        });
+        sug.append(row);
+      }
+      if (m) {
+        const row = mk("div", "sg-row sg-em");
+        m.e.split(" ").forEach((e, i) => { const b = option("Add " + e, i, () => insertEmoji(e)); b.textContent = e; row.append(b); });
+        sug.append(row);
+      }
+      if (!sug.children.length) return sugHide();
+    }
+    sug.hidden = false; form.classList.add("sugon");
+    sug.querySelectorAll(".sg-row").forEach(wireRow);
+    if (names) { sel = 0; paintSel(); }
+  }
+  function replaceRange(a, z, ins) {
+    const v = txt.value, next = v.slice(0, a) + ins + v.slice(z);
+    if (next.length > 500) return toast("Message is full (500 characters)");
+    txt.value = next; txt.focus(); txt.setSelectionRange(a + ins.length, a + ins.length);
+    txt.dispatchEvent(new Event("input"));
+  }
+  function insertMention(tag) {
+    if (!hit) return;
+    const h = hit, spaced = /^\s/.test(txt.value.slice(h.end));
+    replaceRange(h.start, h.end, "@" + tag + (spaced ? "" : " ")); sugHide();
+  }
+  // a word keeps its place and the emoji goes after it; a text face like :) is swapped for the emoji
+  function insertEmoji(e) {
+    if (!hit) return;
+    const h = hit, a = h.face ? h.start : h.end;
+    const space = !h.emoji && a > 0 && !/\s/.test(txt.value[a - 1]) ? " " : "";
+    replaceRange(a, h.end, space + e);
+  }
+  // the sticker goes out right away; the word that asked for it leaves the box, the rest stays
+  function sendSticker(e) {
+    if (!hit || editing) return;
+    if (!db) return toast("Not connected yet");
+    const h = hit;
+    if (h.mood) { const r = store.get("sugRecent", {}); r[h.mood] = e; store.set("sugRecent", r); }
+    const head = txt.value.slice(0, h.start).replace(/\s+$/, ""), tail = txt.value.slice(h.end).replace(/^\s+/, "");
+    txt.value = head && tail ? head + " " + tail : head || tail;
+    sugHide(); stk = e; sendQuiet(); txt.focus();
+  }
+
+  const sugButtons = () => [...sug.querySelectorAll("button")];
+  function paintSel() { sugButtons().forEach((b, i) => { b.classList.toggle("on", i === sel); b.setAttribute("aria-selected", i === sel); if (i === sel) b.scrollIntoView({ block: "nearest", inline: "nearest" }); }); }
+  // keyboard: Tab or ↑ enters the suggestions, arrows move, Enter picks, Esc closes
+  function sugKey(e) {
+    if (sug.hidden) return false;
+    const all = sugButtons(), men = sug.classList.contains("men"), done = () => { e.preventDefault(); e.stopPropagation(); return true; };
+    if (e.key === "Escape") { sugHide(true); return done(); }
+    if (sel < 0) {
+      const firstLine = !txt.value.slice(0, txt.selectionStart).includes("\n");
+      if ((e.key === "Tab" && !e.shiftKey) || (e.key === "ArrowUp" && !e.shiftKey && firstLine)) { sel = Math.max(0, all.findIndex(b => b.closest(".sg-em"))); paintSel(); return done(); }
+      return false;
+    }
+    if (e.key === "Enter" || e.key === "Tab") { if (e.shiftKey) return false; all[sel].click(); return done(); }
+    const step = men ? { ArrowUp: -1, ArrowDown: 1 }[e.key] : { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (step) { sel = (sel + step + all.length) % all.length; paintSel(); return done(); }
+    if (!men && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+      const other = all.findIndex(b => b.closest(e.key === "ArrowUp" ? ".sg-st" : ".sg-em"));
+      if (other >= 0) { sel = other; paintSel(); } else if (e.key === "ArrowDown") { sel = -1; paintSel(); }
+      return done();
+    }
+    if (e.key !== "Shift") { sel = -1; paintSel(); }
+    return false;
+  }
+  sug.addEventListener("mousedown", e => e.preventDefault());          // keep the keyboard open while tapping
+  txt.addEventListener("input", () => {
+    grow(); saveDraft(); clearTimeout(sugT);
+    if (!txt.value) { muted = ""; return sugHide(); }
+    if (/(?:^|\s)@[\p{L}\p{N}_.]*$/u.test(txt.value.slice(0, txt.selectionStart))) return sugShow();
+    sugT = setTimeout(sugShow, 110);
+  });
+  txt.addEventListener("click", () => { if (txt.value) sugShow(); });
+  $("emo").addEventListener("click", () => { sugHide(); $("ep").style.bottom = (form.offsetHeight + 4) + "px"; });
+  addEventListener("pointerdown", e => {
+    if (!e.target.closest("#send")) sugHide();
+    if (!e.target.closest("#silm") && !e.target.closest("#go")) $("silm").hidden = true;
+  }, true);
+
+  // ---------- keyboard ----------
+  function startEdit(key, m) {
+    editing = { key, media: !!(m.image || m.album || m.video || m.voice || m.round || m.agif || m.gif) };
+    txt.value = m.text || ""; renderCtx(); txt.focus(); txt.setSelectionRange(txt.value.length, txt.value.length);
+  }
+  function wrap(mark) {
+    const a = txt.selectionStart, z = txt.selectionEnd, v = txt.value;
+    if (v.length + mark.length * 2 > 500) return;
+    txt.value = v.slice(0, a) + mark + v.slice(a, z) + mark + v.slice(z); txt.setSelectionRange(a + mark.length, z + mark.length);
+    txt.dispatchEvent(new Event("input"));
+  }
+  txt.addEventListener("keydown", e => {
+    if (e.isComposing || sugKey(e)) return;
+    const mod = e.ctrlKey || e.metaKey;
+    if (e.key === "Enter") {
+      if (!e.shiftKey && (enterSends() || mod)) { e.preventDefault(); submit(); }
+      return;
+    }
+    if (mod && !e.altKey) {
+      const mark = e.shiftKey ? { KeyX: "~~", KeyM: "`" }[e.code] : { KeyB: "**", KeyI: "__" }[e.code];
+      if (mark) { e.preventDefault(); wrap(mark); }
+      return;
+    }
+    if (e.key === "Escape" && (editing || replyTo)) {                    // cancel edit / reply instead of closing the chat
+      e.preventDefault(); e.stopPropagation();
+      if (editing) { editing = null; txt.value = loadDraft(); } else replyTo = null;
+      renderCtx(); return;
+    }
+    if (e.key === "ArrowUp" && !txt.value && !editing && !pics.length) {   // ↑ in an empty box edits your last message
+      const last = [...box.querySelectorAll(".m:not(.hid)")].reverse().find(x => x._m && isMine(x._m) && x._m.text && !x._m.sticker && !x._m.poll && !x._m.file);
+      if (last) { e.preventDefault(); startEdit(last.dataset.k, last._m); }
+    }
+  });
+
+  // ---------- send without sound: hold (or right-click) the send button ----------
+  const goBtn = $("go"), silm = mk("div"), silBtn = mk("button", "", "🔕 Send without sound");
+  silm.id = "silm"; silm.hidden = true; silm.append(silBtn); form.append(silm);
+  let holdT = 0, held = false;
+  const openSilent = () => { if (editing) return; sugHide(); silm.hidden = false; };
+  goBtn.addEventListener("pointerdown", e => { held = false; if (e.button) return; clearTimeout(holdT); holdT = setTimeout(() => { held = true; openSilent(); }, 450); });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(t => goBtn.addEventListener(t, () => clearTimeout(holdT)));
+  goBtn.addEventListener("click", e => { if (held) { held = false; e.preventDefault(); e.stopPropagation(); } });
+  goBtn.addEventListener("contextmenu", e => { e.preventDefault(); clearTimeout(holdT); openSilent(); });
+  silBtn.onclick = e => { e.stopPropagation(); silm.hidden = true; window.__silentNext = true; submit(); window.__silentNext = false; };
+
+  // ---------- shared helpers for message actions ----------
+  const hidden = new Set(store.get("chatHidden", []));
+  const picked = new Set();
+  const savedList = () => store.get("chatSaved", []);
+  const isSaved = k => savedList().some(x => x.id === k);
+  const addSaved = (k, m) => { if (!isSaved(k)) store.set("chatSaved", [{ id: k, name: m.name || "", text: preview(m).slice(0, 160), ts: m.createdAt || nowMs() }, ...savedList()].slice(0, 200)); };
+  const dropSaved = k => store.set("chatSaved", savedList().filter(x => x.id !== k));
+  const copyOut = (t, ok) => {
+    const old = () => { const a = mk("textarea"); a.value = t; a.style.cssText = "position:fixed;opacity:0"; document.body.append(a); a.select(); let done = false; try { done = document.execCommand("copy"); } catch (e) {} a.remove(); toast(done ? ok : "Could not copy"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => toast(ok), old); else old();
+  };
+  function hideForMe(keys) {
+    keys.forEach(k => { hidden.add(k); const n = $("m-" + k); if (n) { n.classList.add("hid"); n.classList.remove("sel"); } });
+    store.set("chatHidden", [...hidden].slice(-3000)); regroup();
+    toast(keys.length > 1 ? keys.length + " messages hidden for you" : "Hidden for you only");
+  }
+
+  // ---------- every message: files, voice speed, hashtags, location ----------
+  const sizeText = n => n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+  function fileCard(b, f) {
+    if (!MID.test(String(f.id))) return;
+    const name = String(f.name || "file").slice(0, 120), size = sizeText(+f.size || 0);
+    const c = mk("button", "fcard"), info = mk("span", "finfo"), sub = mk("small", "", size);
+    info.append(mk("b", "", name), sub);
+    c.append(mk("span", "fic", ((/\.([a-z0-9]{1,4})$/i.exec(name) || [])[1] || "file").toUpperCase()), info);
+    c.title = "Download " + name;
+    c.onclick = async ev => {
+      ev.stopPropagation(); if (c.dataset.busy) return; c.dataset.busy = "1"; sub.textContent = "Downloading…";
+      try {
+        // always saved as a plain download, so a shared file can never run as a page of this site
+        const url = URL.createObjectURL(new Blob([await getMediaBlob(String(f.id))], { type: "application/octet-stream" }));
+        const a = mk("a"); a.href = url; a.download = name.replace(/[\\/:*?"<>|\x00-\x1f]/g, "_"); document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000); sub.textContent = size + " · downloaded";
+      } catch (e) { sub.textContent = "Unavailable, tap to retry"; }
+      delete c.dataset.busy;
+    };
+    b.insertBefore(c, b.querySelector(":scope > .rx, :scope > .mf"));
+  }
+  const RATES = [1, 1.5, 2];
+  const rate = () => { const r = +localStorage.getItem("tgRate"); return RATES.includes(r) ? r : 1; };
+  function voiceSpeed(b) {
+    const w = b.querySelector(".voice"); if (!w) return;
+    const s = mk("button", "vrate", rate() + "×"); s.title = "Playback speed";
+    s.onclick = ev => {
+      ev.stopPropagation(); const r = RATES[(RATES.indexOf(rate()) + 1) % RATES.length]; localStorage.setItem("tgRate", r);
+      document.querySelectorAll(".vrate").forEach(x => { x.textContent = r + "×"; }); if (curAudio) curAudio.playbackRate = r;
+    };
+    w.append(s);
+  }
+  const HASH_RE = /(^|\s)(#[\p{L}\p{N}_]{2,32})/gu;
+  function hashtags(b) {
+    const walk = document.createTreeWalker(b, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest("a,code,button,small,.quote,.mf,.rx,.poll,.voice,.aemo") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    const list = []; while (walk.nextNode()) list.push(walk.currentNode);
+    list.forEach(n => {
+      const s = n.nodeValue, found = [...s.matchAll(HASH_RE)]; if (!found.length) return;
+      const f = document.createDocumentFragment(); let last = 0;
+      found.forEach(m => {
+        const at = m.index + m[1].length, tag = m[2], t = mk("button", "htag", tag);
+        t.onclick = ev => { ev.stopPropagation(); srOpen(true); $("srq").value = tag; srRun(); };
+        f.append(s.slice(last, at), t); last = at + tag.length;
+      });
+      f.append(s.slice(last)); n.replaceWith(f);
+    });
+  }
+  function decorate(node, key, m) {
+    node._m = m;
+    const b = node.querySelector(".bub"); if (!b) return;
+    if (hidden.has(key)) node.classList.add("hid");
+    if (picked.has(key)) node.classList.add("sel");
+    if (m.file && m.file.id) fileCard(b, m.file);
+    if (m.voice) voiceSpeed(b);
+    if (m.text) {
+      hashtags(b);
+      if (/^📍 My location: https:\/\/maps\.google\.com\/\?q=-?[\d.]+,-?[\d.]+$/.test(m.text)) {
+        const a = b.querySelector("a"); if (a) { a.textContent = "🗺 Open in Google Maps"; a.classList.add("maplink"); }
+      }
+    }
+  }
+  const buildPlain = buildMsg;
+  buildMsg = function (snap) {
+    const node = buildPlain(snap);
+    try { decorate(node, snap.key, snap.val()); } catch (e) { console.warn(e); }
+    return node;
+  };
+
+  // ---------- message menu: more reactions, save, select, delete for me, who reacted, seen by ----------
+  function placeMenu(anchor) {
+    const mm = $("mm"), r = anchor.getBoundingClientRect(), w = mm.offsetWidth, h = mm.offsetHeight;
+    const top = r.bottom + h + 8 > innerHeight ? r.top - h - 6 : r.bottom + 6;
+    mm.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left - w / 2)) + "px";
+    mm.style.top = Math.max(8, Math.min(innerHeight - h - 8, top)) + "px";
+  }
+  const nameOf = uid => uid === myUid() ? "You" : (presenceRows.find(r => r.id === uid) || readsMap[uid] || {}).name || "Someone";
+  const openPlain = openMenu;
+  openMenu = function (key, m, anchor) {
+    if (chat.classList.contains("selecting")) return;
+    sugHide();
+    openPlain(key, m, anchor);
+    const mm = $("mm"), close = () => { mm.hidden = true; };
+    const more = mk("button", "", "➕"); more.title = "More reactions";
+    more.onclick = ev => {
+      ev.stopPropagation(); mm.textContent = ""; const grid = mk("div", "rxall");
+      EMO.forEach(e => { const b = mk("button", "", e); b.onclick = () => { close(); react(key, e); }; grid.append(b); });
+      mm.append(grid); placeMenu(anchor);
+    };
+    mm.querySelector(".em").append(more);
+    const act = (label, fn) => { const b = mk("button", "act", label); b.onclick = fn; mm.insertBefore(b, mm.querySelector(".act.danger")); };
+    act(isSaved(key) ? "★ Remove from saved" : "⭐ Save message", () => {
+      if (isSaved(key)) { dropSaved(key); toast("Removed from saved"); } else { addSaved(key, m); toast("⭐ Saved on this device"); }
+      close();
+    });
+    act("☑ Select", ev => { ev.stopPropagation(); close(); selStart(key); });
+    act("🙈 Delete for me", () => { close(); hideForMe([key]); });
+    const info = [];
+    if (m.reactions) {
+      const by = {}; Object.entries(m.reactions).forEach(([u, e]) => (by[e] = by[e] || []).push(nameOf(u)));
+      Object.entries(by).forEach(([e, names]) => info.push(e + " " + names.join(", ")));
+    }
+    if (isMine(m)) { const seen = readersFor(m.createdAt || 0); info.push(seen.length ? "👁 Seen by " + seen.join(", ") : "👁 Not seen yet"); }
+    if (info.length) { const d = mk("div", "mi"); info.forEach(t => d.append(mk("div", "", t))); mm.append(d); }
+    placeMenu(anchor);
+  };
+
+  // ---------- select several messages ----------
+  const bar = mk("div"); bar.id = "selbar"; bar.hidden = true; form.append(bar);
+  const barBtn = (icon, label, cls) => { const b = mk("button", cls || ""); b.title = label; b.setAttribute("aria-label", label); b.append(mk("i", "", icon), mk("span", "", label)); return b; };
+  const selX = barBtn("✕", "Cancel"), selN = mk("b"), selCopy = barBtn("⧉", "Copy"), selSave = barBtn("⭐", "Save"), selHide = barBtn("🙈", "Hide"), selDel = barBtn("🗑", "Delete", "danger");
+  bar.append(selX, selN, selCopy, selSave, selHide, selDel);
+  const chosen = () => [...picked].sort().map(k => $("m-" + k)).filter(n => n && n._m);
+  function disarm() { delete selDel.dataset.arm; selDel.lastChild.textContent = "Delete"; selDel.classList.remove("arm"); }
+  function paintPicked() {
+    box.querySelectorAll(".m").forEach(x => x.classList.toggle("sel", picked.has(x.dataset.k)));
+    const items = chosen();
+    selN.textContent = items.length + " selected";
+    selDel.disabled = !items.length || !items.every(n => isMine(n._m) || isAdmin());
+    disarm();
+  }
+  function selStart(key) { sugHide(); $("ep").hidden = true; silm.hidden = true; txt.blur(); picked.clear(); picked.add(key); chat.classList.add("selecting"); bar.hidden = false; paintPicked(); }
+  function selStop() { picked.clear(); chat.classList.remove("selecting"); bar.hidden = true; box.querySelectorAll(".m.sel").forEach(x => x.classList.remove("sel")); }
+  ["pointerdown", "dblclick", "contextmenu", "click"].forEach(type => box.addEventListener(type, e => {
+    if (!chat.classList.contains("selecting") || e.target.closest("#more")) return;
+    e.stopPropagation(); if (type !== "pointerdown") e.preventDefault();
+    if (type !== "click") return;
+    const n = e.target.closest(".m"); if (!n || !n.dataset.k || n.classList.contains("pend")) return;
+    const k = n.dataset.k;
+    if (picked.has(k)) picked.delete(k); else picked.add(k);
+    if (!picked.size) return selStop();
+    paintPicked();
+  }, true));
+  bar.addEventListener("click", e => e.stopPropagation());
+  selX.onclick = selStop;
+  selCopy.onclick = () => {
+    const items = chosen(); if (!items.length) return selStop();
+    const text = n => n._m.text || preview(n._m);
+    copyOut(items.length === 1 ? text(items[0]) : items.map(n => n._m.name + ": " + text(n)).join("\n"), "Copied"); selStop();
+  };
+  selSave.onclick = () => { const items = chosen(); items.reverse().forEach(n => addSaved(n.dataset.k, n._m)); selStop(); toast("⭐ Saved on this device"); };
+  selHide.onclick = () => { const keys = chosen().map(n => n.dataset.k); selStop(); if (keys.length) hideForMe(keys); };
+  selDel.onclick = () => {
+    const items = chosen(); if (!items.length || !items.every(n => isMine(n._m) || isAdmin())) return;
+    if (!selDel.dataset.arm) { selDel.dataset.arm = "1"; selDel.lastChild.textContent = "Tap again"; selDel.querySelector("i").textContent = "❗"; setTimeout(() => { disarm(); selDel.querySelector("i").textContent = "🗑"; }, 3000); return; }
+    const todo = items.map(n => ({ key: n.dataset.k, m: n._m })); selStop();
+    Promise.all(todo.map(x => db.ref("messages/" + x.key).remove().then(() => allMedia(x.m).forEach(id => db.ref("media/" + id).remove().catch(() => {})))))
+      .then(() => toast(todo.length > 1 ? todo.length + " messages deleted" : "Message deleted"), err => note("Could not delete (" + (err.code || "error") + ")."));
+  };
+
+  // ---------- files and location (attach menu) ----------
+  const takeReply = () => {
+    if (!replyTo) return null;
+    const r = { id: replyTo.id || "", name: replyTo.name, text: String(replyTo.text || "").slice(0, 80) };
+    if (MID.test(replyTo.pic || "")) r.pic = replyTo.pic;
+    replyTo = null; renderCtx(); return r;
+  };
+  const post = (extra, reply) => {
+    const data = Object.assign({ uid: myUid(), name: getName(), text: "", createdAt: firebase.database.ServerValue.TIMESTAMP }, extra);
+    if (reply) data.reply = reply;
+    return db.ref("messages").push(data);
+  };
+  const DOC_MAX = 20 * 1048576;
+  const docs = mk("input"); docs.type = "file"; docs.multiple = true; docs.hidden = true; docs.id = "docf"; document.body.append(docs);
+  async function sendFile(f, reply) {
+    if (!db) return toast("Not connected yet");
+    if (!f.size) return toast("That file is empty");
+    if (f.size > DOC_MAX) return note(f.name + " is over 20 MB, which is too big for the free database.");
+    const id = db.ref("media").push().key; toast("Sending " + f.name.slice(0, 40) + "…");
+    try { await putMedia(id, f, f.type || "application/octet-stream"); await post({ file: { id, name: String(f.name).slice(0, 120), size: f.size } }, reply); }
+    catch (err) { db.ref("media/" + id).remove().catch(() => {}); note("File not sent (" + ((err && (err.code || err.message)) || "error") + "). Check your database rules."); }
+  }
+  $("aFile").onclick = () => { $("attm").hidden = true; docs.click(); };
+  docs.onchange = async () => {
+    const files = [...docs.files].slice(0, 10); docs.value = ""; if (!files.length) return;
+    let reply = db ? takeReply() : null;
+    for (const f of files) { await sendFile(f, reply); reply = null; }
+  };
+  let locArm = 0;
+  const locLabel = $("aLoc").lastChild;
+  const locReset = () => { clearTimeout(locArm); locArm = 0; locLabel.textContent = "Location"; };
+  $("aLoc").onclick = e => {
+    if (!locArm) { e.stopPropagation(); locLabel.textContent = "Tap again: everyone will see it"; locArm = setTimeout(locReset, 4000); return; }
+    locReset(); $("attm").hidden = true;
+    if (!navigator.geolocation) return toast("This browser has no location");
+    if (!db) return toast("Not connected yet");
+    toast("Finding your location…");
+    navigator.geolocation.getCurrentPosition(
+      p => post({ text: "📍 My location: https://maps.google.com/?q=" + p.coords.latitude.toFixed(5) + "," + p.coords.longitude.toFixed(5) }, takeReply())
+        .catch(err => note("Location not sent (" + (err.code || "error") + ")")),
+      () => toast("Location is blocked or unavailable"), { enableHighAccuracy: true, timeout: 10000 });
+  };
+
+  // ---------- saved messages ----------
+  const bm = mk("div"); bm.id = "bm"; bm.hidden = true; document.body.append(bm);
+  function openSaved(id) {
+    if (hidden.has(id)) return toast("That message is hidden for you");
+    db.ref("messages/" + id).once("value").then(sn => {
+      if (!sn.val()) { dropSaved(id); return toast("That message was deleted"); }
+      jumpTo(id, 40);
+    }, () => toast("Could not open it"));
+  }
+  function showSaved() {
+    bm.textContent = "";
+    const card = mk("div", "pm-box"); card.setAttribute("role", "dialog"); card.setAttribute("aria-label", "Saved messages"); card.append(mk("b", "", "⭐ Saved messages"));
+    const list = savedList();
+    if (!list.length) card.append(mk("p", "sp-hint", "Nothing saved yet. Hold a message and choose Save."));
+    list.forEach(x => {
+      const row = mk("div", "bm-row"), go = mk("button", "bm-go"), del = mk("button", "bm-x", "✕");
+      go.append(mk("small", "", x.name + " · " + new Date(x.ts).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })), mk("span", "", x.text));
+      go.onclick = () => { bm.hidden = true; openSaved(x.id); };
+      del.title = "Remove"; del.onclick = ev => { ev.stopPropagation(); dropSaved(x.id); showSaved(); };
+      row.append(go, del); card.append(row);
+    });
+    const x = mk("button", "bm-close", "Close"); x.onclick = () => { bm.hidden = true; }; card.append(x);
+    bm.append(card); bm.hidden = false;
+  }
+  bm.addEventListener("click", e => { e.stopPropagation(); if (e.target === bm) bm.hidden = true; });
+
+  // ---------- settings ----------
+  $("tSug").checked = sugOn(); $("tSug").onchange = e => { store.set("plusSug", e.target.checked); if (!e.target.checked) sugHide(); };
+  $("tEnter").checked = enterSends(); $("tEnter").onchange = e => store.set("plusEnter", e.target.checked);
+  function textSize(v) {
+    chat.dataset.fs = v; store.set("plusFs", v);
+    document.querySelectorAll("#fsz button").forEach(b => b.classList.toggle("on", b.dataset.fs === v));
+    if (pinned) box.scrollTop = box.scrollHeight;
+  }
+  document.querySelectorAll("#fsz button").forEach(b => { b.onclick = () => textSize(b.dataset.fs); });
+  textSize(["s", "m", "l", "xl"].includes(store.get("plusFs", "m")) ? store.get("plusFs", "m") : "m");
+  $("bmOpen").onclick = ev => { ev.stopPropagation(); $("setp").hidden = true; showSaved(); };
+  $("unhide").onclick = () => {
+    if (!hidden.size) return toast("Nothing is hidden");
+    hidden.clear(); store.set("chatHidden", []); box.querySelectorAll(".m.hid").forEach(n => n.classList.remove("hid")); regroup(); toast("Hidden messages are back");
+  };
+
+  addEventListener("keydown", e => {
+    if (e.key !== "Escape" || !chatOpen) return;
+    if (!bm.hidden) { bm.hidden = true; e.stopImmediatePropagation(); return; }
+    if (chat.classList.contains("selecting")) { selStop(); e.stopImmediatePropagation(); }
+  }, true);
+  $("close").addEventListener("click", () => { selStop(); sugHide(); bm.hidden = true; });
+
+  const draft = loadDraft(); if (draft) txt.value = draft;
+  updateGo(); grow();
+})();
+</script>
 <script id="pvjs">
 // ===== v26: full-screen photo viewer =====
 // ← / → (or swipe) go through every photo in the chat, double-click / double-tap / pinch / wheel zoom,
@@ -4112,7 +4810,7 @@ const pvOpen = () => !$("pv").hidden;
 const pvImg = () => $("pvImg");
 const pvExt = t => /webp/.test(t) ? "webp" : /png/.test(t) ? "png" : /gif/.test(t) ? "gif" : "jpg";
 function openViewerAt(cell) {
-  const list = [...document.querySelectorAll("#msgs [data-ph]")].map(c => ({ cell: c, p: c._p || {}, info: c._info || {}, idx: c._idx || 0 }));
+  const list = [...document.querySelectorAll("#msgs [data-ph]")].filter(c => !c.closest(".m.hid")).map(c => ({ cell: c, p: c._p || {}, info: c._info || {}, idx: c._idx || 0 }));
   const i = list.findIndex(x => x.cell === cell);
   if (i >= 0) pvShow(list, i, cell);
 }
